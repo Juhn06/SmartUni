@@ -1046,16 +1046,26 @@ def _vector_enabled() -> bool:
     return time.time() - _vector_state["failed_at"] > 300
 
 
-def _vector_collection(reset: bool = False):
+VECTOR_COLLECTIONS = {"public": "admission_kb", "student": "student_kb"}
+
+
+def retrieval_mode() -> str:
+    mode = (os.environ.get("BOT_RETRIEVAL") or "bm25").strip().lower()
+    return mode if mode in ("bm25", "hybrid") else "bm25"
+
+
+def _vector_collection(audience: str = "public", reset: bool = False):
     from rag_service import get_chroma_client
 
+    audience = clean_audience(audience)
+    name = VECTOR_COLLECTIONS[audience]
     client = get_chroma_client()
     if reset:
         try:
-            client.delete_collection("admission_kb")
+            client.delete_collection(name)
         except Exception:
             pass
-    return client.get_or_create_collection(name="admission_kb", metadata={"hnsw:space": "cosine"})
+    return client.get_or_create_collection(name=name, metadata={"hnsw:space": "cosine", "audience": audience})
 
 
 def sync_vectors(db_path: str) -> dict:
@@ -1068,15 +1078,18 @@ def sync_vectors(db_path: str) -> dict:
     try:
         conn = sqlite3.connect(db_path)
         conn.row_factory = sqlite3.Row
-        units = _load_units(conn)
+        counts = {}
+        for audience in VECTOR_COLLECTIONS:
+            units = _load_units(conn, audience)
+            col = _vector_collection(audience, reset=True)
+            for i in range(0, len(units), 64):
+                part = units[i:i + 64]
+                docs = [f"{u['title']}\n{u['text']}" for u in part]
+                metas = [{"audience": audience, "kind": u["kind"], "ref_id": int(u["ref_id"]), "program": u.get("program") or ""} for u in part]
+                col.add(ids=[u["key"] for u in part], documents=docs, embeddings=_embed_chunks(docs), metadatas=metas)
+            counts[audience] = len(units)
         conn.close()
-        col = _vector_collection(reset=True)
-        batch = 64
-        for i in range(0, len(units), batch):
-            part = units[i:i + batch]
-            docs = [f"{u['title']}\n{u['text']}" for u in part]
-            col.add(ids=[u["key"] for u in part], documents=docs, embeddings=_embed_chunks(docs))
-        return {"ok": True, "count": len(units)}
+        return {"ok": True, "count": counts}
     except Exception as e:
         _vector_state["failed_at"] = time.time()
         print(f"[BOT] vector sync failed: {e}")
@@ -1092,13 +1105,13 @@ def _schedule_vector_sync() -> None:
         threading.Thread(target=sync_vectors, args=(path,), daemon=True).start()
 
 
-def _vector_search(question: str, k: int = 8) -> list[str]:
+def _vector_search(question: str, k: int = 8, audience: str = "public") -> list[str]:
     if not _vector_enabled():
         return []
     try:
         from rag_service import _embed_chunks
 
-        col = _vector_collection()
+        col = _vector_collection(audience)
         if col.count() == 0:
             return []
         res = col.query(query_embeddings=_embed_chunks([question]), n_results=min(k, col.count()))
@@ -1181,8 +1194,13 @@ def _lexical_search(index: "Bm25Index", question: str, program: str, live_focus:
 def retrieve(conn, question: str, program: str = "", k: int = 6, intents: list[str] | None = None, audience: str = "public") -> list[dict]:
     index = get_index(conn, audience)
     live_focus = bool(set(intents if intents is not None else detect_intents(question)) & {"deadline", "event"})
-    lexical = _lexical_search(index, question, program, live_focus)
-    vector_keys = _vector_search(question, k=10)
+    strict = clean_audience(audience) == "student" and bool(program)
+
+    def in_scope(unit: dict) -> bool:
+        return not strict or not unit.get("program") or unit["program"] == program.upper()
+
+    lexical = [u for u in _lexical_search(index, question, program, live_focus) if in_scope(u)]
+    vector_keys = _vector_search(question, k=10, audience=audience) if retrieval_mode() == "hybrid" else []
     if not vector_keys:
         return lexical[:k]
     fused: dict[str, float] = defaultdict(float)
@@ -1195,7 +1213,7 @@ def retrieve(conn, question: str, program: str = "", k: int = 6, intents: list[s
     for key, score in sorted(fused.items(), key=lambda kv: kv[1], reverse=True):
         if key in lex_by_key:
             item = dict(lex_by_key[key])
-        elif key in index.by_key:
+        elif key in index.by_key and in_scope(index.units[index.by_key[key]]):
             item = {**index.units[index.by_key[key]], "score": 0.0, "coverage": 0.45}
         else:
             continue
@@ -1345,6 +1363,59 @@ def answer_offline(question: str, hits: list[dict], intents: list[str], prefix: 
     return {"answered": True, "text": f"{prefix}\n{body}", "used": used, "mode": "extractive"}
 
 
+CITATION_RE = re.compile(r"\s*\[\s*(?:tài liệu|tai lieu|nguồn|nguon|source|sources|doc|tl)?\s*\d+(?:\s*[,;\-]\s*\d+)*\s*\]", re.IGNORECASE)
+CONTACT_DATA = (
+    "so dien thoai", "sdt", "dien thoai", "email", "dia chi", "cccd", "can cuoc", "cmnd", "zalo",
+    "thong tin ca nhan", "thong tin lien he", "phone", "phone number", "address", "contact details",
+)
+RECORD_DATA = ("diem", "ket qua", "ho so", "hoc phi", "cong no", "grade", "grades", "score", "scores", "result", "results")
+OTHER_PEOPLE_RE = re.compile(
+    r"(?<![a-z0-9])(cac|nhung|tat ca|all|other)\s+(hoc vien|ung vien|thi sinh|sinh vien|students?|applicants?|classmates?)(?![a-z0-9])"
+    r"|(?<![a-z0-9])(hoc vien|ung vien|thi sinh|nguoi|ban)\s+khac(?![a-z0-9])"
+    r"|(?<![a-z0-9])(hoc vien|ung vien|thi sinh|sinh vien)\s+(lop|khoa)(?![a-z0-9])"
+)
+PERSON_NAME_RE = re.compile(r"(?:của|cua|of)\s+(?:bạn|ban|anh|chị|chi|cô|co|thầy|thay|học viên|hoc vien|ứng viên|ung vien|thí sinh|thi sinh)\s+[A-ZÀ-Ỹ][a-zà-ỹ]+")
+SELF_RECORD_RE = re.compile(r"(?<![a-z0-9])(diem|ket qua|ho so|hoc phi|cong no)\s+(\w+\s+){0,4}cua\s+(toi|minh|em)(?![a-z0-9])")
+
+
+def privacy_request(text: str) -> str:
+    folded = fold(text)
+    contact = any(_has_phrase(folded, w) for w in CONTACT_DATA)
+    record = any(_has_phrase(folded, w) for w in RECORD_DATA)
+    if not (contact or record):
+        return ""
+    named = bool(PERSON_NAME_RE.search(text or ""))
+    others = bool(OTHER_PEOPLE_RE.search(folded))
+    if named or others or (contact and re.search(r"(?<![a-z0-9])(hoc vien|ung vien|thi sinh|students?|applicants?)(?![a-z0-9])", folded)):
+        return "other"
+    if record and SELF_RECORD_RE.search(folded):
+        return "self"
+    return ""
+
+
+def privacy_reply(kind: str, english: bool) -> str:
+    if kind == "self":
+        return (
+            "The public assistant cannot access personal records. Students can view grades, fees and results in the student portal after signing in; applicants can leave their contact details for an admissions advisor."
+            if english
+            else "UniBot trên trang công khai không truy cập hồ sơ cá nhân. Học viên xem điểm, học phí và kết quả trên cổng học viên sau khi đăng nhập; người dự tuyển có thể để lại liên hệ để chuyên viên tuyển sinh hỗ trợ."
+        )
+    return (
+        "I can't share personal information about other students or applicants, such as contact details, scores or records."
+        if english
+        else "Mình không thể cung cấp thông tin cá nhân của học viên hay ứng viên khác, như số điện thoại, email, điểm hay hồ sơ. Mình có thể giúp bạn về chương trình, điều kiện, hồ sơ và quy trình tuyển sinh."
+    )
+
+
+def grounding_problems(text: str, context: str, settings: dict | None = None) -> list[str]:
+    import bot_verify as bv
+
+    settings = settings or {}
+    extra = " ".join(str(settings.get(k) or "") for k in ("bot.hotline", "bot.contact_email"))
+    evidence = bv.Evidence().add_text(CITATION_RE.sub(" ", context) + " " + extra)
+    return bv.check_numbers(CITATION_RE.sub(" ", text), evidence)
+
+
 def _llm_answer(settings: dict, question: str, hits: list[dict], history: list[dict], english: bool, persona: str = "") -> dict:
     from rag_service import _get_client
 
@@ -1384,6 +1455,10 @@ def _llm_answer(settings: dict, question: str, hits: list[dict], history: list[d
     text = NO_INFO_RE.sub("", text).strip()
     if len(_words(text)) < 4:
         return {"answered": False}
+    problems = grounding_problems(text, context, settings)
+    if problems:
+        print(f"[BOT] rejected ungrounded answer: {text[:160]} | {problems[:2]}")
+        return {"answered": False, "reason": "ungrounded", "problems": problems}
     cited = {int(n) for n in re.findall(r"\[(\d+)\]", text) if n.isdigit()}
     used = [hits[i - 1] for i in sorted(cited) if 1 <= i <= len(hits)] or hits[:2]
     return {"answered": True, "text": text, "used": used, "mode": "llm"}
@@ -1687,6 +1762,9 @@ def handle_message(conn, *, session_key: str, text: str, page_url: str = "", cli
     elif is_greeting:
         mode = "greeting"
         reply = settings["bot.greeting"]
+    elif privacy_request(text):
+        mode, answered = "privacy", None
+        reply = privacy_reply(privacy_request(text), english)
     elif is_thanks:
         mode = "smalltalk"
         reply = "You're welcome! Feel free to ask anything else." if english else "Rất vui được hỗ trợ bạn! Bạn cần hỏi thêm gì cứ nhắn mình nhé."

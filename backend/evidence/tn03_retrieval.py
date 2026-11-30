@@ -15,8 +15,11 @@ sys.path.insert(0, str(BACKEND))
 
 import admission_bot as ab
 
-CSV_OUT = OUT / "06_retrieval_evaluation.csv"
-JSON_OUT = OUT / "06_retrieval_summary.json"
+import os
+
+CSV_OUT = OUT / os.environ.get("TN03_CSV", "06_retrieval_evaluation.csv")
+JSON_OUT = OUT / os.environ.get("TN03_JSON", "06_retrieval_summary.json")
+SYSTEM = os.environ.get("TN03_SYSTEM") == "1"
 K = 3
 
 PUBLIC = [
@@ -112,6 +115,9 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     conn = db()
     rows = []
+    purity = []
+    if SYSTEM:
+        print("sync_vectors:", ab.sync_vectors(os.environ["EVIDENCE_DB"]))
     for corpus, audience, cases in (("tuyen_sinh", "public", PUBLIC), ("hoc_vu", "student", STUDENT)):
         index = ab.get_index(conn, audience)
         cache: dict = {}
@@ -124,6 +130,13 @@ def main() -> None:
             bm25 = [r["key"] for r in lexical]
             vec = vector_rank(index.units, q, cache)
             methods = {"bm25": bm25[:K], "vector": vec[:K], "rrf": rrf(lexical, vec, False), "rrf_he_thong": rrf(lexical, vec, True)}
+            if SYSTEM:
+                for mode in ("bm25", "hybrid"):
+                    os.environ["BOT_RETRIEVAL"] = mode
+                    methods[f"retrieve_{mode}"] = [h["key"] for h in ab.retrieve(conn, q, k=K, audience=audience)]
+                raw_vec = ab._vector_search(q, k=10, audience=audience)
+                foreign = [k for k in raw_vec if k not in known]
+                purity.append({"id": f"{'T' if corpus == 'tuyen_sinh' else 'H'}{i:02d}", "collection": ab.VECTOR_COLLECTIONS[audience], "ngoai_doi_tuong": foreign})
             row = {"id": f"{'T' if corpus == 'tuyen_sinh' else 'H'}{i:02d}", "kho": corpus, "cau_hoi": q, "nhan_lien_quan": " ".join(relevant)}
             for name, ranked in methods.items():
                 rec, mrr = metrics(ranked, relevant)
@@ -140,12 +153,15 @@ def main() -> None:
     for corpus in ("tuyen_sinh", "hoc_vu", "tat_ca"):
         part = [r for r in rows if corpus == "tat_ca" or r["kho"] == corpus]
         summary[corpus] = {"so_cau": len(part)}
-        for m in ("bm25", "vector", "rrf", "rrf_he_thong"):
+        for m in [k[: -len("_recall3")] for k in part[0] if k.endswith("_recall3")]:
             summary[corpus][m] = {
                 "recall@3": round(sum(r[f"{m}_recall3"] for r in part) / len(part), 3),
                 "mrr@3": round(sum(r[f"{m}_mrr3"] for r in part) / len(part), 3),
                 "so_cau_co_it_nhat_1_doan_dung": sum(1 for r in part if r[f"{m}_mrr3"] > 0),
             }
+    if SYSTEM:
+        summary["kiem_tra_collection"] = {"so_truy_van": len(purity), "so_ket_qua_ngoai_doi_tuong": sum(len(p["ngoai_doi_tuong"]) for p in purity),
+                                          "collection": sorted({p["collection"] for p in purity})}
     summary["cau_hinh"] = {
         "bm25": "admission_bot._lexical_search (BM25 k1=1.4, b=0.72, tiếng Việt không dấu, bigram, biến thể đồng nghĩa)",
         "vector": "nomic-embed-text qua Ollama, cosine, nhúng tiêu đề + câu hỏi + nội dung mỗi đơn vị",

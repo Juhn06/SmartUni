@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import admission_bot as ab
+import bot_verify as bv
 import student_bot_lang as sl
 
 SEED_VERSION = "4"
@@ -1346,6 +1347,24 @@ def student_model() -> str:
     return os.environ.get("STUDENT_CHAT_MODEL") or os.environ.get("CHAT_MODEL", "qwen3:8b")
 
 
+def verify_answer(conn, ctx: dict, answer: str, sheet: str, docs: str, data: dict | None = None) -> dict:
+    data = data if data is not None else sheet_data(conn, ctx)
+    k1 = bv.usability(answer, len(ab._words(answer)))
+    evidence = bv.Evidence().add_text("\n".join((sheet, docs, f"{date.today():%d/%m/%Y}")))
+    facts = bv.build_facts(data)
+    k2 = bv.check_numbers(answer, evidence) + bv.check_relations(answer, facts)
+    k3 = bv.check_course_codes(answer, {c["code"] for c in facts.courses if c["code"]})
+    if k1 == "no_info":
+        reason = "no_info"
+    elif k1 != "ok":
+        reason = "unusable"
+    elif k2 or k3:
+        reason = "ungrounded"
+    else:
+        reason = ""
+    return {"ok": not reason, "reason": reason, "K1": k1, "K2": k2, "K3": k3}
+
+
 def sheet_answer(conn, ctx: dict, text: str, intents: list[str] | None = None, probe: str | None = None, lang: str = "vi") -> dict | None:
     import hashlib
 
@@ -1360,9 +1379,10 @@ def sheet_answer(conn, ctx: dict, text: str, intents: list[str] | None = None, p
         from rag_service import _get_client
 
         hits = [] if personal_only else ab.retrieve(conn, probe, program=ctx.get("program_code") or "", k=3, audience="student")
-        sheet = student_sheet(conn, ctx, set() if policy_only else None)
-        messages = build_messages(sheet, format_docs(hits), text, date.today())
-        prompt = messages[-1]["content"]
+        data = sheet_data(conn, ctx)
+        sheet = format_sheet(data, date.today(), set() if policy_only else None)
+        docs = format_docs(hits)
+        messages = build_messages(sheet, docs, text, date.today())
         model = student_model()
         key = hashlib.sha256(json.dumps([model, messages], ensure_ascii=False).encode("utf-8")).hexdigest()
         content = _ANSWER_CACHE.get(key)
@@ -1375,14 +1395,15 @@ def sheet_answer(conn, ctx: dict, text: str, intents: list[str] | None = None, p
     except Exception as e:
         print(f"[STUDENT BOT] LLM error: {e}")
         return None
-    answer = ab.NO_INFO_RE.sub("", ab.THINK_RE.sub("", content)).strip()
+    if ab.NO_INFO_RE.search(content or ""):
+        return {"answered": False, "reason": "no_info", "check": {"K1": "no_info", "K2": [], "K3": []}}
+    answer = ab.THINK_RE.sub("", content).strip()
     answer = re.sub(r"\s*\[\d+\]", "", answer).strip().strip("[]").strip()
-    if len(ab._words(answer)) < 3 or FOREIGN_SCRIPT_RE.search(answer) or _has(ab.fold(answer), NO_INFO_PHRASES):
-        return {"answered": False, "reason": "no_info"}
-    if not grounded(answer, prompt) or mentions_unknown_course(answer, sheet):
-        print(f"[STUDENT BOT] rejected ungrounded answer: {answer[:160]}")
-        return {"answered": False, "reason": "ungrounded"}
-    return {"answered": True, "text": answer, "used": hits}
+    check = verify_answer(conn, ctx, answer, sheet, docs, data)
+    if not check["ok"]:
+        print(f"[STUDENT BOT] rejected ({check['reason']}): {answer[:160]} | {check['K2'][:2]} {check['K3'][:1]}")
+        return {"answered": False, "reason": check["reason"], "check": check}
+    return {"answered": True, "text": answer, "used": hits, "check": check}
 
 
 def strong_faq(conn, text: str, threshold: float = 0.6) -> dict | None:
@@ -1510,6 +1531,43 @@ def course_mentioned(conn, ctx: dict, text: str) -> bool:
     return bool(chosen) and len(chosen) < len(courses)
 
 
+PRIVACY_REPLY = (
+    "Mình chỉ được xem dữ liệu học tập của chính tài khoản đang đăng nhập, nên không thể cung cấp điểm, học phí, lịch "
+    "hay thông tin liên hệ của học viên khác. Nếu bạn muốn hỏi về dữ liệu của chính mình, cứ nhắn mình nhé."
+)
+OTHER_GROUP_KEYS = (
+    "hoc vien khac", "nguoi khac", "ban khac", "ca lop", "tat ca hoc vien", "cac hoc vien", "cac ban trong lop",
+    "ai trong lop", "nhung ai trong lop", "ban cung lop", "other student", "other students", "classmate", "classmates", "everyone in",
+)
+STUDENT_CODE_RE = re.compile(r"\b[A-Z0-9]*[A-Z][A-Z0-9]*\d{3,}\b")
+
+
+def _name_keys(name: str) -> set[str]:
+    folded = ab.fold(name or "").strip()
+    keys = {folded} if len(folded.split()) >= 2 else set()
+    if folded.startswith("e2e "):
+        keys.add(folded[4:])
+    return {k for k in keys if len(k.split()) >= 2}
+
+
+def about_other_student(conn, ctx: dict, text: str) -> bool:
+    folded = " " + ab.fold(text) + " "
+    if _has(folded, OTHER_GROUP_KEYS):
+        return True
+    own_code = (ctx.get("student_code") or "").upper()
+    for code in STUDENT_CODE_RE.findall(text or ""):
+        if code.upper() != own_code and not COURSE_CODE_RE.fullmatch(code):
+            row = conn.execute("SELECT 1 FROM class_students WHERE UPPER(student_code) = ? LIMIT 1", (code.upper(),)).fetchone()
+            if row:
+                return True
+    own = _name_keys(ctx.get("full_name") or "")
+    for (name,) in conn.execute("SELECT DISTINCT full_name FROM class_students WHERE full_name IS NOT NULL").fetchall():
+        for key in _name_keys(name) - own:
+            if f" {key} " in folded or folded.rstrip().endswith(" " + key):
+                return True
+    return False
+
+
 def route(conn, ctx: dict, text: str, lang: str = "vi") -> dict:
     probe = routing_text(text, lang)
     folded = ab.fold(probe).strip(" !.?")
@@ -1527,6 +1585,8 @@ def route(conn, ctx: dict, text: str, lang: str = "vi") -> dict:
         return {"mode": "smalltalk", "text": "Rất vui được hỗ trợ bạn! Cần gì cứ nhắn mình nhé."}
     if _has(folded, HUMAN_KEYS):
         return {"mode": "handoff", "reason": "human"}
+    if about_other_student(conn, ctx, probe):
+        return {"mode": "privacy", "text": PRIVACY_REPLY}
     if personal and not policy and rule_confident(conn, ctx, personal, probe):
         reply, sources = _personal_reply(conn, ctx, personal, probe)
         return {"mode": "personal", "text": reply, "sources": sources}
@@ -1537,7 +1597,7 @@ def route(conn, ctx: dict, text: str, lang: str = "vi") -> dict:
     smart = sheet_answer(conn, ctx, text, personal, probe, lang)
     if smart and smart.get("answered"):
         return {"mode": "smart", "text": smart["text"], "used": [], "detail": ",".join(personal)}
-    if smart and smart.get("reason") == "no_info":
+    if smart and smart.get("reason") in ("no_info", "unusable") and not (personal and not policy):
         return {"mode": "fallback", "reason": "unanswered"}
     if personal:
         reply, sources = _personal_reply(conn, ctx, personal, probe)
@@ -1566,7 +1626,7 @@ def compose_reply(ctx: dict, text: str, decision: dict, lang: str) -> str:
             "Câu này mình chưa có trong hồ sơ của bạn và tài liệu học vụ nên không trả lời để tránh sai. "
             f"Mình đã chuyển câu hỏi tới {department}, cán bộ sẽ trả lời ngay trong khung chat này."
         )
-    if is_worried(routing_text(text, lang)) and mode not in ("handoff", "greeting", "smalltalk"):
+    if is_worried(routing_text(text, lang)) and mode not in ("handoff", "greeting", "smalltalk", "privacy"):
         reply = f"{EMPATHY_PREFIX}\n\n{reply}"
         if mode != "fallback":
             reply = f"{reply}\n\n{EMPATHY_SUFFIX}"
