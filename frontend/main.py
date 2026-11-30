@@ -34,6 +34,10 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 API_BASE = os.environ.get("API_BASE_URL", "http://127.0.0.1:8026").rstrip("/")
 USERS_URL = f"{API_BASE}/users"
 
+import internal_auth
+
+internal_auth.install_requests_signer(API_BASE)
+
 LOGIN_REQUIRED = os.environ.get("LOGIN_REQUIRED", "true").lower() == "true"
 from admission_bot_routes import PUBLIC_ENDPOINTS as ADMISSION_PUBLIC_ENDPOINTS
 STORAGES_URL = f"{API_BASE}/storages"
@@ -1047,6 +1051,14 @@ def parse_thesis_analysis_filter(text):
     return _parse_thesis_analysis(text)
 
 
+def _session_still_valid() -> bool:
+    try:
+        resp = requests.get(f"{API_BASE}/auth/session-check", headers=_user_scopes_header(), timeout=5)
+    except requests.RequestException:
+        return True
+    return resp.status_code != 401
+
+
 @app.before_request
 def require_login():
     """Redirect to login if LOGIN_REQUIRED and user not in session."""
@@ -1062,6 +1074,12 @@ def require_login():
         "set_language",
     ) or request.endpoint in ADMISSION_PUBLIC_ENDPOINTS:
         return
+    if "user" in session and not _session_still_valid():
+        session.clear()
+        if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.path.startswith("/api/"):
+            return jsonify({"error": "Phiên đăng nhập không còn hiệu lực hoặc tài khoản đã bị khóa.", "login_required": True}), 401
+        flash("Phiên đăng nhập không còn hiệu lực hoặc tài khoản đã bị khóa.")
+        return redirect(url_for("login"))
     if "user" not in session:
         # For JSON/fetch requests, return 401 JSON so client can handle (avoids HTML-in-JSON parse error)
         if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":

@@ -232,6 +232,9 @@ def cleanup() -> None:
 
 
 def main() -> None:
+    import internal_auth
+
+    internal_auth.install_requests_signer(API)
     sys.stdout.reconfigure(encoding="utf-8")
     sys.path.insert(0, str(HERE))
     keep = "--keep" in sys.argv

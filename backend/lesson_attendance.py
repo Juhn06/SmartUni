@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+import sqlite3
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -47,7 +48,6 @@ def ensure_lesson_attendance_tables(cur) -> None:
         "session_id INTEGER NOT NULL, "
         "round INTEGER NOT NULL, "  # 1 | 2
         "token_hash TEXT NOT NULL UNIQUE, "
-        "token_plain TEXT, "  # short-lived display only; cleared after expiry window
         "expires_at TEXT NOT NULL, "
         "created_by TEXT, "
         "created_at TEXT DEFAULT CURRENT_TIMESTAMP, "
@@ -206,8 +206,17 @@ def set_round_open(conn, session_id: int, round_no: int, open_: bool) -> dict:
         )
     if cur.rowcount == 0:
         raise ValueError("Attendance session not found")
+    revoke_round_tokens(cur, session_id, round_no)
     conn.commit()
     return get_session(conn, session_id)
+
+
+def revoke_round_tokens(cur, session_id: int, round_no: int) -> int:
+    cur.execute(
+        "UPDATE attendance_qr_tokens SET expires_at = ? WHERE session_id = ? AND round = ? AND expires_at > ?",
+        (_now_iso(), session_id, round_no, _now_iso()),
+    )
+    return cur.rowcount
 
 
 def get_roster(conn, session_id: int) -> dict:
@@ -407,13 +416,12 @@ def rotate_qr_token(
     expires = (_now() + timedelta(seconds=QR_TTL_SEC)).isoformat() + "Z"
     cur.execute(
         "INSERT INTO attendance_qr_tokens "
-        "(session_id, round, token_hash, token_plain, expires_at, created_by, created_at) "
-        "VALUES (?,?,?,?,?,?,?)",
+        "(session_id, round, token_hash, expires_at, created_by, created_at) "
+        "VALUES (?,?,?,?,?,?)",
         (
             session_id,
             round_no,
             _hash_token(token),
-            token,
             expires,
             created_by or "",
             _now_iso(),
@@ -474,6 +482,8 @@ def scan_qr_checkin(
         raise ValueError("Thiếu mã QR")
     if not user_id:
         raise ValueError("Cần đăng nhập tài khoản học viên")
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
     th = _hash_token(token)
     row = cur.execute(
         "SELECT id, session_id, round, expires_at FROM attendance_qr_tokens "
@@ -482,13 +492,6 @@ def scan_qr_checkin(
     ).fetchone()
     if not row:
         raise ValueError("Mã QR không hợp lệ hoặc đã hết hạn — hãy quét mã mới trên màn hình lớp")
-    exp = row[3]
-    try:
-        exp_dt = datetime.fromisoformat(exp.replace("Z", ""))
-    except Exception:
-        exp_dt = _now() - timedelta(seconds=1)
-    if exp_dt < _now():
-        raise ValueError("Mã QR đã hết hạn — hãy quét mã mới trên màn hình lớp")
     session_id = row[1]
     round_no = int(row[2])
     sess = get_session(conn, session_id)
@@ -496,6 +499,13 @@ def scan_qr_checkin(
         raise ValueError("Điểm danh lần 1 đã đóng")
     if round_no == 2 and not sess["round2_open"]:
         raise ValueError("Điểm danh lần 2 đã đóng")
+    exp = row[3]
+    try:
+        exp_dt = datetime.fromisoformat(exp.replace("Z", ""))
+    except Exception:
+        exp_dt = _now() - timedelta(seconds=1)
+    if exp_dt < _now():
+        raise ValueError("Mã QR đã hết hạn — hãy quét mã mới trên màn hình lớp")
     st = _student_in_class(conn, sess["class_id"], int(user_id))
     if not st:
         raise ValueError("Tài khoản của bạn không có trong danh sách lớp này — chỉ học viên của lớp mới điểm danh được")
@@ -520,7 +530,18 @@ def scan_qr_checkin(
         payload["round1"] = True
     else:
         payload["round2"] = True
-    save_marks(conn, session_id, [payload], source="qr")
+    try:
+        save_marks(conn, session_id, [payload], source="qr")
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        return {
+            "ok": True,
+            "already": True,
+            "message": f"Bạn đã điểm danh lần {round_no} của buổi này rồi.",
+            "round": round_no,
+            "session": sess,
+            "student_name": st[1],
+        }
     return {
         "ok": True,
         "already": False,

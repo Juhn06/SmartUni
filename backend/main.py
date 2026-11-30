@@ -110,6 +110,47 @@ def json_error(message: str, status: int) -> tuple:
     return jsonify({"error": message}), status
 
 
+@app.before_request
+def _verify_internal_request():
+    from flask import g
+
+    import internal_auth
+
+    g.auth_uid = None
+    if request.method == "OPTIONS":
+        return None
+    body = request.get_data(cache=True) if request.headers.get("X-Internal-Body") != "stream" else None
+    ok, reason = internal_auth.verify(
+        request.method, request.path, request.query_string.decode("latin-1"), body, request.headers
+    )
+    if not ok:
+        return jsonify({"error": "Yêu cầu không được xác thực", "reason": reason, "auth_required": True}), 401
+    raw = (request.headers.get("X-User-Id") or "").strip()
+    if not raw:
+        return None
+    try:
+        uid = int(raw)
+    except ValueError:
+        return jsonify({"error": "Định danh người dùng không hợp lệ", "auth_required": True}), 401
+    with get_db() as conn:
+        row = conn.execute("SELECT is_locked FROM user WHERE id = ?", (uid,)).fetchone()
+    if not row:
+        return jsonify({"error": "Tài khoản không tồn tại", "auth_required": True}), 401
+    if row["is_locked"]:
+        return jsonify({"error": "Tài khoản đã bị khóa", "account_locked": True, "auth_required": True}), 401
+    g.auth_uid = uid
+    return None
+
+
+@app.route("/auth/session-check", methods=["GET"])
+def auth_session_check():
+    from flask import g
+
+    if not g.get("auth_uid"):
+        return json_error("Thiếu định danh người dùng", 401)
+    return jsonify({"ok": True, "user_id": g.auth_uid})
+
+
 def row_to_storage(row: sqlite3.Row) -> dict:
     """Convert a DB row to a storage dict (id as int)."""
     try:
@@ -512,6 +553,13 @@ def init_db():
             seed_departments_and_users(conn)
         except Exception as e:
             print(f"Warning: org seed failed: {e}")
+
+        try:
+            from access_control import migrate as _migrate_access
+
+            print(f"[BACKEND] access migration: {_migrate_access(conn)}")
+        except Exception as e:
+            print(f"Warning: access migration failed: {e}")
 
         # --- Operational draft data ---
         try:
@@ -1682,11 +1730,43 @@ def list_programs():
     return jsonify([{"code": r[0], "name": r[1]} for r in rows])
 
 
-def _parse_scopes_from_request() -> list[str] | None:
-    raw = request.args.get("scopes") or request.headers.get("X-Program-Scopes") or ""
-    if not raw or raw.strip() == "*":
+NO_SCOPE = "__none__"
+
+
+def _trusted_scopes(conn, user_id: int) -> list[str]:
+    from seed_org import get_user_access
+
+    access = get_user_access(conn, user_id)
+    codes = {d.get("code") for d in (access.get("departments") or []) if d.get("code")}
+    scopes = list(access.get("program_scopes") or []) or ["*"]
+    if access.get("is_admin") or codes & {"admin_he_thong", "it"}:
         return ["*"]
-    return [s.strip() for s in raw.split(",") if s.strip()]
+    if codes & {"ke_toan"} and not codes & {"mba", "master_chuyen_nganh"}:
+        return ["*"]
+    if "*" in scopes:
+        return ["*"]
+    return scopes
+
+
+def _parse_scopes_from_request() -> list[str] | None:
+    from flask import g
+
+    uid = g.get("auth_uid")
+    if not uid:
+        return [NO_SCOPE]
+    trusted = g.get("trusted_scopes")
+    if trusted is None:
+        with get_db() as conn:
+            trusted = _trusted_scopes(conn, uid)
+        g.trusted_scopes = trusted
+    raw = (request.args.get("scopes") or request.headers.get("X-Program-Scopes") or "").strip()
+    wanted = [s.strip() for s in raw.split(",") if s.strip()]
+    if not wanted or "*" in wanted:
+        return list(trusted)
+    if "*" in trusted:
+        return wanted
+    narrowed = [s for s in wanted if s in trusted]
+    return narrowed or [NO_SCOPE]
 
 
 def _scopes_for_accounting(actor: dict | None = None) -> list[str]:
@@ -1709,11 +1789,9 @@ def _resolve_ops_actor(conn) -> dict:
     """
     from seed_org import get_user_access
 
-    uid_raw = request.headers.get("X-User-Id") or request.args.get("user_id") or ""
-    try:
-        user_id = int(uid_raw)
-    except (TypeError, ValueError):
-        user_id = None
+    from flask import g
+
+    user_id = g.get("auth_uid")
     if not user_id:
         return {
             "user_id": None,
@@ -2415,6 +2493,10 @@ def ops_students_lifecycle():
         from mba_ops import list_students_lifecycle
 
         actor = _resolve_ops_actor(conn)
+        if not actor.get("ok"):
+            return json_error(actor.get("error") or "Cần đăng nhập", 401)
+        if _is_learner_only(actor):
+            return json_error("Học viên không được xem danh sách học viên", 403)
         campuses = actor.get("campus_scopes") if actor.get("ok") else None
         rows = list_students_lifecycle(
             conn,
@@ -2957,6 +3039,14 @@ def ops_application_status(app_id):
         "actor_user_id": actor["user_id"],
         "actor_departments": actor["dept_codes"],
     })
+
+
+LEARNER_DEPTS = {"hoc_vien", "cuu_hoc_vien"}
+
+
+def _is_learner_only(actor: dict) -> bool:
+    depts = set(actor.get("dept_codes") or [])
+    return not actor.get("is_admin") and bool(depts) and depts <= LEARNER_DEPTS
 
 
 def _actor_can(actor: dict, *codes: str) -> bool:
@@ -6517,18 +6607,55 @@ def ops_mc_submission_answers(sub_id):
             return json_error(str(e), 400)
 
 
+def _attendance_guard(conn, *, session_id: int | None = None, lesson_id: int | None = None, listing: bool = False):
+    import access_control as ac
+
+    actor = _resolve_ops_actor(conn)
+    scopes = _parse_scopes_from_request()
+    if listing:
+        if not actor.get("ok"):
+            return actor, scopes, json_error(actor.get("error") or "Cần đăng nhập", 401)
+        perms = set(actor.get("permission_codes") or [])
+        if not actor.get("is_admin") and not perms & set(ac.ATTENDANCE_PERMS):
+            return actor, scopes, json_error("Bạn không có quyền điểm danh", 403)
+        return actor, scopes, None
+    denied = ac.session_access(conn, actor, scopes, session_id) if session_id is not None else ac.lesson_access(conn, actor, scopes, lesson_id)
+    return actor, scopes, (json_error(denied[1], denied[0]) if denied else None)
+
+
+def _sessions_of_assignments(conn, assignment_ids: set[int]) -> set[int]:
+    if not assignment_ids:
+        return set()
+    marks = ",".join("?" for _ in assignment_ids)
+    rows = conn.execute(f"SELECT id FROM attendance_sessions WHERE assignment_id IN ({marks})", list(assignment_ids)).fetchall()
+    return {int(r[0]) for r in rows}
+
+
 @app.route("/ops/attendance", methods=["GET"])
 def ops_attendance():
-    scopes = _parse_scopes_from_request()
     student_id = request.args.get("student_id", type=int)
     with get_db() as conn:
+        import access_control as ac
+
+        actor, scopes, denied = _attendance_guard(conn, listing=True)
+        if denied:
+            return denied
+        allowed = ac.visible_assignment_ids(conn, actor)
         if student_id:
             from lesson_attendance import list_student_attendance
 
-            return jsonify(list_student_attendance(conn, student_id, scopes))
+            rows = list_student_attendance(conn, student_id, scopes)
+            if allowed is not None:
+                own = _sessions_of_assignments(conn, allowed)
+                rows = [r for r in rows if r["id"] in own]
+            return jsonify(rows)
         from lesson_attendance import list_sessions_enriched
 
-        return jsonify(list_sessions_enriched(conn, scopes))
+        rows = list_sessions_enriched(conn, scopes)
+        if allowed is not None:
+            own = _sessions_of_assignments(conn, allowed)
+            rows = [r for r in rows if r["id"] in own]
+        return jsonify(rows)
 
 
 @app.route("/ops/attendance/sessions/<int:session_id>", methods=["GET"])
@@ -6536,6 +6663,9 @@ def ops_attendance_session_get(session_id):
     with get_db() as conn:
         from lesson_attendance import get_roster
 
+        _actor, _scopes, denied = _attendance_guard(conn, session_id=session_id)
+        if denied:
+            return denied
         try:
             return jsonify(get_roster(conn, session_id))
         except ValueError as e:
@@ -6547,6 +6677,9 @@ def ops_attendance_ensure_lesson(lesson_id):
     with get_db() as conn:
         from lesson_attendance import ensure_session_for_lesson, get_roster
 
+        _actor, _scopes, denied = _attendance_guard(conn, lesson_id=lesson_id)
+        if denied:
+            return denied
         try:
             sess = ensure_session_for_lesson(conn, lesson_id)
             return jsonify(get_roster(conn, sess["id"]))
@@ -6565,6 +6698,9 @@ def ops_attendance_set_round(session_id):
     with get_db() as conn:
         from lesson_attendance import set_round_open, get_roster
 
+        _actor, _scopes, denied = _attendance_guard(conn, session_id=session_id)
+        if denied:
+            return denied
         try:
             set_round_open(conn, session_id, round_no, open_)
             return jsonify(get_roster(conn, session_id))
@@ -6579,6 +6715,9 @@ def ops_attendance_save_marks(session_id):
     with get_db() as conn:
         from lesson_attendance import save_marks
 
+        actor, _scopes, denied = _attendance_guard(conn, session_id=session_id)
+        if denied:
+            return denied
         try:
             return jsonify(save_marks(
                 conn,
@@ -6586,7 +6725,7 @@ def ops_attendance_save_marks(session_id):
                 marks,
                 source="faculty",
                 reason=str(data.get("reason") or ""),
-                actor=str(request.headers.get("X-User-Id") or ""),
+                actor=f"user:{actor.get('user_id')}",
             ))
         except ValueError as e:
             return json_error(str(e), 400)
@@ -6600,18 +6739,19 @@ def ops_attendance_qr_rotate(session_id):
     except Exception:
         return json_error("round không hợp lệ", 400)
     public_base = (data.get("public_base") or request.host_url or "").rstrip("/")
-    # Prefer frontend URL if provided by client
-    actor = request.headers.get("X-User-Id") or ""
     with get_db() as conn:
         from lesson_attendance import rotate_qr_token
 
+        actor, _scopes, denied = _attendance_guard(conn, session_id=session_id)
+        if denied:
+            return denied
         try:
             return jsonify(
                 rotate_qr_token(
                     conn,
                     session_id,
                     round_no,
-                    created_by=str(actor),
+                    created_by=f"user:{actor.get('user_id')}",
                     public_base=public_base,
                 )
             )
@@ -13013,4 +13153,7 @@ if __name__ == "__main__":
             print(f"[BACKEND] users_in_db={n}")
     except Exception as e:
         print(f"[BACKEND] users_in_db=? ({e})")
-    app.run(host="0.0.0.0", port=port, debug=debug)
+    host = os.environ.get("BACKEND_HOST", "127.0.0.1")
+    if not os.environ.get("INTERNAL_API_SECRET"):
+        print("[BACKEND] CẢNH BÁO: chưa đặt INTERNAL_API_SECRET, mọi yêu cầu sẽ bị từ chối")
+    app.run(host=host, port=port, debug=debug)
