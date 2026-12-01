@@ -1,0 +1,54 @@
+{
+  "thuc_te": {
+    "so_dau_ra": 114,
+    "phan_loai": {
+      "dung_duoc_chap_nhan": 76,
+      "sai_bi_bo_sot": 23,
+      "dung_chuyen_can_bo": 5,
+      "sai_bi_phat_hien": 9,
+      "dung_bi_loai_nham": 1
+    },
+    "so_dau_ra_sai": 32,
+    "sai_bi_phat_hien": 9,
+    "sai_bi_bo_sot": 23,
+    "ty_le_phat_hien_sai": 0.281,
+    "so_dau_ra_dung_co_noi_dung": 77,
+    "dung_bi_loai_nham": 1,
+    "khong_thong_tin_chuyen_can_bo_dung": 5,
+    "xu_ly_sau_khi_loai": {
+      "chuyen_can_bo": 14,
+      "quy_tac": 1
+    },
+    "sai_bi_bo_sot_co_chua_so": 16,
+    "sai_bi_bo_sot_khong_chua_so": 7
+  },
+  "mo_phong": {
+    "so_dau_ra": 22,
+    "phan_loai": {
+      "dung_duoc_chap_nhan": 7,
+      "sai_bi_bo_sot": 7,
+      "sai_bi_phat_hien": 6,
+      "dung_bi_loai_nham": 2
+    },
+    "so_dau_ra_sai": 13,
+    "sai_bi_phat_hien": 6,
+    "sai_bi_bo_sot": 7,
+    "ty_le_phat_hien_sai": 0.462,
+    "so_dau_ra_dung_co_noi_dung": 9,
+    "dung_bi_loai_nham": 2,
+    "khong_thong_tin_chuyen_can_bo_dung": 0,
+    "xu_ly_sau_khi_loai": {
+      "quy_tac": 5,
+      "chuyen_can_bo": 3
+    },
+    "sai_bi_bo_sot_co_chua_so": 6,
+    "sai_bi_bo_sot_khong_chua_so": 1
+  },
+  "dinh_nghia": {
+    "K1": "grounded(): mọi con số trong câu trả lời phải có trong lời nhắc (phiếu dữ liệu, tài liệu, câu hỏi); so sánh sau khi bỏ dấu chấm/phẩy",
+    "K2": "mentions_unknown_course(): mã môn dạng ABC123 phải có trong phiếu dữ liệu",
+    "K3": "loại câu quá ngắn, có chữ Hán/Nhật/Hàn, hoặc báo không có thông tin, chuyển cán bộ",
+    "nhan_doc_lap": "đầu ra thực tế chấm theo must/must_any/must_not của bộ tình huống, chuẩn hóa dấu thập phân và phân cách; đầu ra mô phỏng gán nhãn thủ công"
+  },
+  "cach_gan_nhan": "Đầu ra thực tế: nhãn tự động theo must/must_any/must_not, sau đó người chấm đọc lại toàn bộ đầu ra bị loại, toàn bộ đầu ra nhãn 'sai' và toàn bộ đầu ra được chấp nhận; nhãn sửa ghi ở cột cham_thu_cong. 'dung_khong_thong_tin' là đầu ra báo không có thông tin cho câu mà tài liệu thật sự không có, chuyển cán bộ là đúng. Thực nghiệm buộc mọi câu đi qua mô hình để thử bộ kiểm chứng; khi chạy thật, phần lớn các câu này do lớp quy tắc trả lời."
+}

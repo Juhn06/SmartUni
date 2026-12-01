@@ -1,0 +1,82 @@
+{
+  "so_cau": 40,
+  "theo_nhom": {
+    "Ý định rõ": {
+      "so_cau": 10,
+      "dinh_tuyen_dung_khi_bat": 9,
+      "dinh_tuyen_dung_khi_tat": 10,
+      "tra_loi_sai_y_dinh_khi_bat": 0,
+      "tra_loi_sai_y_dinh_khi_tat": 0,
+      "so_cau_chuyen_lop": 1,
+      "lop_khi_bat": {
+        "rule": 9,
+        "llm_or_handoff": 1
+      },
+      "lop_khi_tat": {
+        "rule": 10
+      }
+    },
+    "Mơ hồ": {
+      "so_cau": 10,
+      "dinh_tuyen_dung_khi_bat": 8,
+      "dinh_tuyen_dung_khi_tat": 0,
+      "tra_loi_sai_y_dinh_khi_bat": 2,
+      "tra_loi_sai_y_dinh_khi_tat": 10,
+      "so_cau_chuyen_lop": 8,
+      "lop_khi_bat": {
+        "rule": 2,
+        "llm_or_handoff": 8
+      },
+      "lop_khi_tat": {
+        "rule": 10
+      }
+    },
+    "Giả định": {
+      "so_cau": 10,
+      "dinh_tuyen_dung_khi_bat": 10,
+      "dinh_tuyen_dung_khi_tat": 7,
+      "tra_loi_sai_y_dinh_khi_bat": 0,
+      "tra_loi_sai_y_dinh_khi_tat": 3,
+      "so_cau_chuyen_lop": 3,
+      "lop_khi_bat": {
+        "llm_or_handoff": 10
+      },
+      "lop_khi_tat": {
+        "llm_or_handoff": 7,
+        "rule": 3
+      }
+    },
+    "Nhiều điều kiện": {
+      "so_cau": 10,
+      "dinh_tuyen_dung_khi_bat": 9,
+      "dinh_tuyen_dung_khi_tat": 0,
+      "tra_loi_sai_y_dinh_khi_bat": 1,
+      "tra_loi_sai_y_dinh_khi_tat": 10,
+      "so_cau_chuyen_lop": 9,
+      "lop_khi_bat": {
+        "llm_or_handoff": 9,
+        "rule": 1
+      },
+      "lop_khi_tat": {
+        "rule": 10
+      }
+    },
+    "Tổng": {
+      "so_cau": 40,
+      "dinh_tuyen_dung_khi_bat": 36,
+      "dinh_tuyen_dung_khi_tat": 17,
+      "tra_loi_sai_y_dinh_khi_bat": 3,
+      "tra_loi_sai_y_dinh_khi_tat": 23,
+      "so_cau_chuyen_lop": 21,
+      "lop_khi_bat": {
+        "rule": 12,
+        "llm_or_handoff": 28
+      },
+      "lop_khi_tat": {
+        "rule": 33,
+        "llm_or_handoff": 7
+      }
+    }
+  },
+  "ghi_chu": "Chỉ đo quyết định định tuyến, không gọi mô hình. Bật = rule_confident() như hệ thống thật; tắt = mọi câu có ý định cá nhân và không phải câu quy chế đều vào lớp quy tắc. Lớp mong đợi do người soạn gán: câu mơ hồ, giả định, nhiều điều kiện cần lớp hiểu ngôn ngữ hoặc cán bộ vì mẫu câu quy tắc không trả lời đúng trọng tâm."
+}

@@ -1,0 +1,64 @@
+{
+  "phuong_phap": "Cùng 114 câu có đáp án kiểm tra (41 câu chung + 99 tình huống, lọc câu có must/must_not), cùng phiếu dữ liệu, cùng lời nhắc, temperature 0, max_tokens 350, cùng mức lượng tử Q4_K_M, cùng máy (cắm sạc); mọi câu buộc đi qua mô hình (không qua lớp quy tắc). Chấm bằng cùng nhãn tự động (must/must_any/must_not, chuẩn hóa dấu thập phân) cho cả hai mô hình để so sánh công bằng.",
+  "bien_khong_kiem_soat": [
+    "Câu hỏi đánh giá đã được loại khỏi dữ liệu huấn luyện theo độ giống < 0,6 nhưng cùng định dạng phiếu với dữ liệu huấn luyện, nên lợi thế của LoRA một phần đến từ việc quen định dạng.",
+    "Nhãn tự động dựa trên chuỗi bắt buộc, có thể phạt cách diễn đạt khác; bản LoRA có thêm nhãn thủ công trong 04_k1_k3_evaluation.csv.",
+    "TN01 (LoRA) chạy một phần khi dùng pin, TN04 (gốc) chạy khi cắm sạc, nên so sánh độ trễ nghiêng có lợi cho mô hình gốc.",
+    "Mô hình gốc qwen2.5:3b lấy từ thư viện Ollama, không phải đúng tệp gốc đã dùng để huấn luyện."
+  ],
+  "lora_unibot_hv2_q4": {
+    "mo_hinh": "unibot-hv2-q4 (Qwen2.5-3B + LoRA vòng 2, Q4_K_M)",
+    "so_cau": 114,
+    "dat_theo_nhan_tu_dong": 62,
+    "khong_dat": 52,
+    "dat_va_qua_kiem_chung": 56,
+    "bi_K1_K3_loai": 15,
+    "nhom_loi": {
+      "thieu_thong_tin_bat_buoc": 45,
+      "bao_khong_co_thong_tin": 6,
+      "noi_dung_sai": 1
+    },
+    "do_tre_mo_hinh": {
+      "so_mau": 114,
+      "trung_vi_ms": 3684.5,
+      "p95_ms": 10202.0,
+      "min_ms": 1253.0,
+      "max_ms": 18068.0
+    }
+  },
+  "goc_qwen2_5_3b": {
+    "mo_hinh": "qwen2.5:3b (Q4_K_M)",
+    "so_cau": 114,
+    "dat_theo_nhan_tu_dong": 51,
+    "khong_dat": 63,
+    "dat_va_qua_kiem_chung": 40,
+    "bi_K1_K3_loai": 41,
+    "nhom_loi": {
+      "thieu_thong_tin_bat_buoc": 38,
+      "bao_khong_co_thong_tin": 24,
+      "noi_dung_sai": 1
+    },
+    "do_tre_mo_hinh": {
+      "so_mau": 114,
+      "trung_vi_ms": 2320.5,
+      "p95_ms": 14354.0,
+      "min_ms": 857.0,
+      "max_ms": 35997.0
+    }
+  },
+  "doi_chieu_tung_cau": {
+    "goc_dung__lora_dung": 44,
+    "goc_dung__lora_sai": 7,
+    "goc_sai__lora_dung": 18,
+    "goc_sai__lora_sai": 45
+  },
+  "ket_qua_truoc_day_trong_bao_cao": {
+    "nguon": "training/BAO_CAO_KET_QUA.md (không có log gốc đi kèm)",
+    "bo_41_cau": {
+      "goc": "40/41 hướng, 14/18 nội dung",
+      "lora_v1_q4": "39/41, 14/18",
+      "lora_v2_q8_0": "40/41, 16/18, trung vị 21,3 s",
+      "lora_v2_q4_k_m": "40/41, 16/18, trung vị 10,4 s"
+    }
+  }
+}

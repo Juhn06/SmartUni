@@ -1,0 +1,97 @@
+{
+  "don_vi": "mili giây",
+  "p95": "giá trị tại hạng ceil(0,95 × n)",
+  "nguon_do": [
+    {
+      "nguon": "03_unibot_independent_50.json",
+      "pham_vi_do": "Toàn bộ vòng HTTP: frontend 8037 -> backend 8036 -> bot, tính tại máy khách",
+      "dieu_kien": "chạy pin; mô hình đã nạp sẵn (keep-alive 30 phút); bộ đệm câu trả lời trong tiến trình không trúng vì câu hỏi mới",
+      "theo_lop": {
+        "chuyen_can_bo": {
+          "so_mau": 4,
+          "trung_vi_ms": 3084.5,
+          "p95_ms": 7877.0,
+          "min_ms": 2383.0,
+          "max_ms": 7877.0
+        },
+        "llm": {
+          "so_mau": 28,
+          "trung_vi_ms": 5943.5,
+          "p95_ms": 38222.0,
+          "min_ms": 2765.0,
+          "max_ms": 43736.0
+        },
+        "quy_tac": {
+          "so_mau": 18,
+          "trung_vi_ms": 67.5,
+          "p95_ms": 28162.0,
+          "min_ms": 37.0,
+          "max_ms": 28162.0
+        }
+      }
+    },
+    {
+      "nguon": "student_bot_20261201_0525.log",
+      "pham_vi_do": "Hàm route() + compose_reply() trong tiến trình, không qua HTTP",
+      "dieu_kien": "cắm sạc; mô hình đã nạp sẵn; bộ đệm câu trả lời bắt đầu rỗng, câu hỏi lặp lại giữa các tài khoản có phiếu dữ liệu khác nhau nên không trúng bộ đệm",
+      "theo_lop": {
+        "chuyen_can_bo": {
+          "so_mau": 9,
+          "trung_vi_ms": 1500.0,
+          "p95_ms": 13400.0,
+          "min_ms": 0.0,
+          "max_ms": 13400.0
+        },
+        "faq": {
+          "so_mau": 4,
+          "trung_vi_ms": 0.0,
+          "p95_ms": 0.0,
+          "min_ms": 0.0,
+          "max_ms": 0.0
+        },
+        "llm": {
+          "so_mau": 15,
+          "trung_vi_ms": 4900.0,
+          "p95_ms": 19100.0,
+          "min_ms": 2300.0,
+          "max_ms": 19100.0
+        },
+        "quy_tac": {
+          "so_mau": 112,
+          "trung_vi_ms": 0.0,
+          "p95_ms": 0.0,
+          "min_ms": 0.0,
+          "max_ms": 14200.0
+        }
+      }
+    },
+    {
+      "nguon": "04_k1_k3_evaluation.csv",
+      "pham_vi_do": "Một lần gọi chat.completions tới Ollama (chỉ thời gian mô hình sinh câu trả lời)",
+      "mo_hinh": "unibot-hv2-q4",
+      "theo_lop": {
+        "llm_goi_truc_tiep": {
+          "so_mau": 114,
+          "trung_vi_ms": 3684.5,
+          "p95_ms": 10202.0,
+          "min_ms": 1253.0,
+          "max_ms": 18068.0
+        }
+      }
+    },
+    {
+      "nguon": "04_k1_k3_evaluation_base_qwen2.5-3b.csv",
+      "pham_vi_do": "Một lần gọi chat.completions tới Ollama (chỉ thời gian mô hình sinh câu trả lời)",
+      "mo_hinh": "qwen2.5:3b",
+      "theo_lop": {
+        "llm_goi_truc_tiep": {
+          "so_mau": 114,
+          "trung_vi_ms": 2320.5,
+          "p95_ms": 14354.0,
+          "min_ms": 857.0,
+          "max_ms": 35997.0
+        }
+      }
+    }
+  ]
+}
