@@ -76,3 +76,17 @@ Xem `README.md`, `DOCKER.md`, `10_environment.md`. Cần đặt cùng giá trị
 5. Mô hình đôi khi báo "không có thông tin" dù hồ sơ có mức giảm học phí (F50, U48): an toàn nhưng chuyển cán bộ không cần thiết.
 6. Không thể xác minh toàn bộ ngữ nghĩa: lỗi diễn đạt, đại từ ("môn này"), khẳng định quy trình không có số (U36) vẫn có thể lọt.
 7. Kiểm kê route: lớp chữ ký chặn mọi route khi gọi thẳng, nhưng chưa rà từng route trong số ~400 route backend để tìm lỗi IDOR theo tham số (ví dụ email học viên). Đã rà và kiểm thử các route trong phạm vi 24 phép thử RBAC.
+
+
+## 6. Sửa sau đợt chạy chốt (phát hiện khi người dùng kiểm tra thủ công)
+
+- **Lỗi:** với E2eMscm, "tôi còn phải học bao nhiêu môn nữa" trả lời "không có môn nào chưa học". Bot chỉ đếm môn chưa bắt đầu, bỏ qua môn chưa đạt và môn đang học. "Kỳ này" chỉ báo 1 môn vì chuyên đề tốt nghiệp (CDTN) không gắn học kỳ, và phiếu dữ liệu gửi mô hình cũng ghi "có 1 môn".
+- **Sửa** (`backend/student_bot.py`):
+  - Câu "còn phải học / còn lại / chưa học xong / còn mấy môn" đếm mọi môn chưa hoàn thành, kèm trạng thái.
+  - "Chưa học" chỉ còn nghĩa chưa bắt đầu.
+  - "Kỳ này" gộp các học phần đang thực hiện không gắn học kỳ, cả ở lớp quy tắc lẫn phiếu dữ liệu.
+- **Kiểm tra:**
+  - E2eMscm: còn 3 môn (MSCM102 chưa đạt, MSCM103 đang học, CDTN đang học); kỳ này 2 môn/học phần.
+  - E2eMms: còn 1. E2eMba: không còn môn nào.
+  - Hồi quy 140/140.
+- **Lưu ý:** bộ cuối 50 câu đã chạy trên `7022e5d`, trước bản sửa này, nên chưa phản ánh bản sửa. Bộ cuối không có câu nào hỏi số môn còn lại.

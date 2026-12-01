@@ -275,3 +275,17 @@ python backend/evidence/smoke_test.py before   (khởi động lại backend + f
 ```
 
 Các phép đo thời gian dùng `time.perf_counter()` tại máy khách (HTTP toàn trình) hoặc trong tiến trình (`route()`), ghi rõ trong từng tệp.
+
+
+### 6. Sửa sau đợt chạy chốt (phát hiện khi người dùng kiểm tra thủ công)
+
+- **Lỗi:** với E2eMscm, "tôi còn phải học bao nhiêu môn nữa" trả lời "không có môn nào chưa học". Bot chỉ đếm môn chưa bắt đầu, bỏ qua môn chưa đạt và môn đang học. "Kỳ này" chỉ báo 1 môn vì chuyên đề tốt nghiệp (CDTN) không gắn học kỳ, và phiếu dữ liệu gửi mô hình cũng ghi "có 1 môn".
+- **Sửa** (`backend/student_bot.py`):
+  - Câu "còn phải học / còn lại / chưa học xong / còn mấy môn" đếm mọi môn chưa hoàn thành, kèm trạng thái.
+  - "Chưa học" chỉ còn nghĩa chưa bắt đầu.
+  - "Kỳ này" gộp các học phần đang thực hiện không gắn học kỳ, cả ở lớp quy tắc lẫn phiếu dữ liệu.
+- **Kiểm tra:**
+  - E2eMscm: còn 3 môn (MSCM102 chưa đạt, MSCM103 đang học, CDTN đang học); kỳ này 2 môn/học phần.
+  - E2eMms: còn 1. E2eMba: không còn môn nào.
+  - Hồi quy 140/140.
+- **Lưu ý:** bộ cuối 50 câu đã chạy trên `7022e5d`, trước bản sửa này, nên chưa phản ánh bản sửa. Bộ cuối không có câu nào hỏi số môn còn lại.

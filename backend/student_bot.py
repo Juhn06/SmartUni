@@ -433,6 +433,16 @@ def _in_semester(courses: list[dict], sem: int) -> list[dict]:
     return [c for c in courses if str(c.get("semester") or "") == str(sem)]
 
 
+NOT_FINISHED_KEYS = (
+    "chua hoc xong", "chua xong", "chua hoan thanh", "con phai hoc", "con lai", "con bao nhieu mon", "con may mon",
+    "phai hoc them", "con mon nao", "not finished", "remaining courses", "still have to take",
+)
+
+
+def _ongoing_without_semester(courses: list[dict]) -> list[dict]:
+    return [c for c in courses if not c.get("semester") and c.get("progress") in CURRENT_PROGRESS]
+
+
 def personal_courses(conn, ctx: dict, text: str) -> str:
     waiting = not_enrolled_reply(conn, ctx, "môn nào đang học")
     if waiting:
@@ -443,6 +453,8 @@ def personal_courses(conn, ctx: dict, text: str) -> str:
     folded = ab.fold(text)
     sem, sem_label = semester_filter(text, courses)
     pool = _in_semester(courses, sem) if sem is not None else courses
+    if sem is not None and "này" in sem_label:
+        pool = pool + _ongoing_without_semester(courses)
     scope = sem_label or "toàn khóa"
     if sem is not None and not pool:
         known = sorted({str(c.get("semester")) for c in courses if c.get("semester")})
@@ -452,10 +464,17 @@ def personal_courses(conn, ctx: dict, text: str) -> str:
         if not exempt:
             return f"Trong {scope}, bạn không được miễn môn nào."
         return f"Bạn được miễn {len(exempt)} môn, đã công nhận tín chỉ:\n" + "\n".join(f"- {_course_label(c).strip()}" for c in exempt)
+    if _has(folded, NOT_FINISHED_KEYS):
+        left = [c for c in pool if c.get("progress") not in DONE_PROGRESS]
+        if not left:
+            return f"Trong {scope}, bạn đã hoàn thành tất cả {len(pool)} môn, không còn môn nào phải học."
+        return f"Trong {scope}, bạn còn {len(left)} môn chưa học xong:\n" + "\n".join(
+            f"- {_course_label(c).strip()} ({(c.get('progress_label') or '').lower()})" for c in left
+        )
     groups = (
         ("đã học xong", DONE_PROGRESS, ("hoc xong", "da hoc", "hoan thanh", "xong")),
         ("đang học", CURRENT_PROGRESS, ("dang hoc",)),
-        ("chưa học", UPCOMING_PROGRESS, ("chua hoc", "con phai hoc", "con lai", "sap hoc")),
+        ("chưa bắt đầu học", UPCOMING_PROGRESS, ("chua hoc", "chua bat dau", "sap hoc")),
     )
     for label, progress, keys in groups:
         if _has(folded, keys):
@@ -1309,7 +1328,12 @@ def format_sheet(data: dict, today: date, sections: set | None = None) -> str:
             + f"; còn {not_done} môn chưa học xong."
         )
         if sem is not None:
-            lines.append(f"Học kỳ hiện tại (\"kỳ này\"): học kỳ {sem} ({sem_note}), có {len(by_sem.get(sem, []))} môn.")
+            extra = _ongoing_without_semester(courses)
+            in_sem = len(by_sem.get(sem, []))
+            line = f"Học kỳ hiện tại (\"kỳ này\"): học kỳ {sem} ({sem_note}), có {in_sem + len(extra)} môn/học phần"
+            if extra:
+                line += f" ({in_sem} môn của học kỳ {sem} và {len(extra)} học phần không gắn học kỳ đang thực hiện: " + ", ".join(_course_label(c).strip() for c in extra) + ")"
+            lines.append(line + ".")
         for c in sorted(courses, key=lambda c: (str(c.get("semester") or ""), c.get("sort_order") or 0)):
             lines.append(
                 f"- Học kỳ {c.get('semester') or '?'} | {_course_label(c).strip()} | {c.get('progress_label') or ''} | "
