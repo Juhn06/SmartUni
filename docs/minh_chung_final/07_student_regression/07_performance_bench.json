@@ -1,0 +1,216 @@
+{
+  "mo_hinh": "unibot-hv2-q4",
+  "nap_mo_hinh_khi_lanh": {
+    "tong_ms": 4305,
+    "load_duration_ms": 3826
+  },
+  "theo_lop": {
+    "lan_1_bo_dem_rong|personal": {
+      "tong": {
+        "so_mau": 11,
+        "trung_vi_ms": 15.7,
+        "p95_ms": 16431.0,
+        "min_ms": 1.7,
+        "max_ms": 16431.0
+      },
+      "goi_llm": {
+        "so_mau": 1,
+        "trung_vi_ms": 16426.5,
+        "p95_ms": 16426.5,
+        "min_ms": 16426.5,
+        "max_ms": 16426.5
+      },
+      "dich_llm": {
+        "so_mau": 1,
+        "trung_vi_ms": 16426.5,
+        "p95_ms": 16426.5,
+        "min_ms": 16426.5,
+        "max_ms": 16426.5
+      },
+      "kiem_chung": {
+        "so_mau": 0
+      },
+      "xu_ly_khong_tinh_llm": {
+        "so_mau": 11,
+        "trung_vi_ms": 14.2,
+        "p95_ms": 25.8,
+        "min_ms": -16422.0,
+        "max_ms": 25.8
+      }
+    },
+    "lan_1_bo_dem_rong|smart": {
+      "tong": {
+        "so_mau": 8,
+        "trung_vi_ms": 5125.6,
+        "p95_ms": 39137.2,
+        "min_ms": 1481.4,
+        "max_ms": 39137.2
+      },
+      "goi_llm": {
+        "so_mau": 8,
+        "trung_vi_ms": 5083.2,
+        "p95_ms": 39098.2,
+        "min_ms": 1456.4,
+        "max_ms": 39098.2
+      },
+      "dich_llm": {
+        "so_mau": 0
+      },
+      "kiem_chung": {
+        "so_mau": 8,
+        "trung_vi_ms": 3.5,
+        "p95_ms": 7.8,
+        "min_ms": 2.3,
+        "max_ms": 7.8
+      },
+      "xu_ly_khong_tinh_llm": {
+        "so_mau": 8,
+        "trung_vi_ms": 34.8,
+        "p95_ms": 50.2,
+        "min_ms": 25.0,
+        "max_ms": 50.2
+      }
+    },
+    "lan_1_bo_dem_rong|fallback": {
+      "tong": {
+        "so_mau": 1,
+        "trung_vi_ms": 5979.5,
+        "p95_ms": 5979.5,
+        "min_ms": 5979.5,
+        "max_ms": 5979.5
+      },
+      "goi_llm": {
+        "so_mau": 1,
+        "trung_vi_ms": 5935.0,
+        "p95_ms": 5935.0,
+        "min_ms": 5935.0,
+        "max_ms": 5935.0
+      },
+      "dich_llm": {
+        "so_mau": 0
+      },
+      "kiem_chung": {
+        "so_mau": 0
+      },
+      "xu_ly_khong_tinh_llm": {
+        "so_mau": 1,
+        "trung_vi_ms": 44.5,
+        "p95_ms": 44.5,
+        "min_ms": 44.5,
+        "max_ms": 44.5
+      }
+    },
+    "lan_2_hoi_lai|personal": {
+      "tong": {
+        "so_mau": 11,
+        "trung_vi_ms": 13.2,
+        "p95_ms": 29.5,
+        "min_ms": 3.2,
+        "max_ms": 29.5
+      },
+      "goi_llm": {
+        "so_mau": 0
+      },
+      "dich_llm": {
+        "so_mau": 0
+      },
+      "kiem_chung": {
+        "so_mau": 0
+      },
+      "xu_ly_khong_tinh_llm": {
+        "so_mau": 11,
+        "trung_vi_ms": 13.2,
+        "p95_ms": 29.5,
+        "min_ms": 3.2,
+        "max_ms": 29.5
+      }
+    },
+    "lan_2_hoi_lai|smart": {
+      "tong": {
+        "so_mau": 8,
+        "trung_vi_ms": 28.7,
+        "p95_ms": 42.6,
+        "min_ms": 17.8,
+        "max_ms": 42.6
+      },
+      "goi_llm": {
+        "so_mau": 0
+      },
+      "dich_llm": {
+        "so_mau": 0
+      },
+      "kiem_chung": {
+        "so_mau": 8,
+        "trung_vi_ms": 2.5,
+        "p95_ms": 8.8,
+        "min_ms": 1.9,
+        "max_ms": 8.8
+      },
+      "xu_ly_khong_tinh_llm": {
+        "so_mau": 8,
+        "trung_vi_ms": 28.7,
+        "p95_ms": 42.6,
+        "min_ms": 17.8,
+        "max_ms": 42.6
+      }
+    },
+    "lan_2_hoi_lai|fallback": {
+      "tong": {
+        "so_mau": 1,
+        "trung_vi_ms": 32.6,
+        "p95_ms": 32.6,
+        "min_ms": 32.6,
+        "max_ms": 32.6
+      },
+      "goi_llm": {
+        "so_mau": 0
+      },
+      "dich_llm": {
+        "so_mau": 0
+      },
+      "kiem_chung": {
+        "so_mau": 0
+      },
+      "xu_ly_khong_tinh_llm": {
+        "so_mau": 1,
+        "trung_vi_ms": 32.6,
+        "p95_ms": 32.6,
+        "min_ms": 32.6,
+        "max_ms": 32.6
+      }
+    }
+  },
+  "bo_dem": {
+    "lan_1_bo_dem_rong": {
+      "khong_dung": 10,
+      "miss": 10
+    },
+    "lan_2_hoi_lai": {
+      "khong_dung": 12,
+      "hit": 8
+    }
+  },
+  "ollama_ps_sau_do": [
+    {
+      "ten": "unibot-hv2-q4:latest",
+      "kich_thuoc_GB": 2.17,
+      "size_vram": 0
+    },
+    {
+      "ten": "nomic-embed-text:latest",
+      "kich_thuoc_GB": 0.39,
+      "size_vram": 0
+    },
+    {
+      "ten": "qwen2.5:3b",
+      "kich_thuoc_GB": 2.17,
+      "size_vram": 0
+    }
+  ],
+  "ram_llama_server_MB": [
+    306,
+    2274,
+    2401
+  ],
+  "ghi_chu": "Đo trong tiến trình (route + compose_reply), không gồm HTTP; thời gian HTTP toàn trình xem 08_student_final_holdout.json và 07_old50_regression.json. Vòng 2 hỏi lại đúng câu cũ để đo bộ đệm câu trả lời; câu tiếng Anh ở lớp quy tắc có thể gọi mô hình để dịch phần còn tiếng Việt."
+}

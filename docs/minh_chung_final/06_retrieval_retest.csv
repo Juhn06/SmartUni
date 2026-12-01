@@ -1,0 +1,46 @@
+﻿id,kho,cau_hoi,nhan_lien_quan,bm25_top3,bm25_recall3,bm25_mrr3,vector_top3,vector_recall3,vector_mrr3,rrf_top3,rrf_recall3,rrf_mrr3,rrf_he_thong_top3,rrf_he_thong_recall3,rrf_he_thong_mrr3,retrieve_bm25_top3,retrieve_bm25_recall3,retrieve_bm25_mrr3,retrieve_hybrid_top3,retrieve_hybrid_recall3,retrieve_hybrid_mrr3
+T01,tuyen_sinh,Một năm trung tâm mở mấy lần nhận hồ sơ MBA?,c70 f121,c70 c88 f121,1.0,1.0,f120 f121 f144,0.5,0.5,f121 live-round-TS2026-1 c70,1.0,1.0,f121 live-round-TS2026-1 c70,1.0,1.0,c70 c88 f121,1.0,1.0,f121 c70 f120,1.0,1.0
+T02,tuyen_sinh,Xét tuyển gồm những công đoạn nào từ đầu đến cuối?,c71 c72 f122,f122 c91 c75,0.333,1.0,f132 c87 f140,0.0,0.0,f122 c91 c87,0.333,1.0,f122 c91 c87,0.333,1.0,f122 c91 c75,0.333,1.0,c91 f141 c87,0.0,0.0
+T03,tuyen_sinh,Ai ngồi hội đồng phỏng vấn ứng viên?,c74 f123 c90,c90 f123 c71,0.667,1.0,f123 f140 c90,0.667,1.0,f123 c90 c74,1.0,1.0,f123 c90 c74,1.0,1.0,c90 f123 c71,0.667,1.0,f123 c90 c91,0.667,1.0
+T04,tuyen_sinh,Cần nộp những giấy tờ gì để dự tuyển?,c75 c88 f129,f129 f131 c88,0.667,1.0,f129 f140 f141,0.333,1.0,f129 c75 c88,1.0,1.0,f129 c75 c88,1.0,1.0,f129 f131 c88,0.667,1.0,f129 c88 c75,1.0,1.0
+T05,tuyen_sinh,Yêu cầu về ngoại ngữ đầu vào như thế nào?,c87 f130,c87 f130 c75,1.0,1.0,f135 f139 f137,0.0,0.0,f130 c87 f135,1.0,1.0,f130 c87 f135,1.0,1.0,c87 f130 c75,1.0,1.0,c87 f135 f130,1.0,1.0
+T06,tuyen_sinh,Tốt nghiệp ngành kỹ thuật có thi vào được không?,c86 f132,f132 c86 c85,1.0,1.0,f132 f145 f133,0.5,1.0,f132 f138 c86,1.0,1.0,f132 f138 c86,1.0,1.0,f132 c86 c85,1.0,1.0,f132 f138 c86,1.0,1.0
+T07,tuyen_sinh,Có bắt buộc phải đi làm rồi mới được học không?,c86 f133,c75 c79 c71,0.0,0.0,f132 f135 f145,0.0,0.0,f135 c79 c75,0.0,0.0,f135 c79 c75,0.0,0.0,c75 c79 c71,0.0,0.0,f135 c79 c75,0.0,0.0
+T08,tuyen_sinh,Khóa học kéo dài bao lâu thì xong?,c84 f134,f140 c92 f134,0.5,0.333,f134 f135 f124,0.5,1.0,f134 f124 f125,0.5,1.0,f140 f134 f124,0.5,0.5,f140 c92 f134,0.5,0.333,f140 f134 f124,0.5,0.5
+T09,tuyen_sinh,Lớp học vào buổi nào trong tuần?,c79 c84 f135,c84 f135 c79,1.0,1.0,f135 c77 f123,0.333,1.0,f135 f136 c79,0.667,1.0,c84 f135 f136,0.667,1.0,c84 f135 c79,1.0,1.0,c84 f135 f136,0.667,1.0
+T10,tuyen_sinh,Có thể học online hoàn toàn không?,c84 f136,f136 c80 c85,0.5,1.0,f132 f142 f145,0.0,0.0,f136 f142 f124,0.5,1.0,f136 f142 f124,0.5,1.0,f136 c80 c85,0.5,1.0,f136 f142 f128,0.5,1.0
+T11,tuyen_sinh,Giảng viên dạy bằng tiếng gì?,c84 f137,f137 f131 c90,0.5,1.0,f137 f138 f140,0.5,1.0,f137 f140 c84,1.0,1.0,f137 f140 c84,1.0,1.0,f137 f131 c90,0.5,1.0,f137 f140 f131,0.5,1.0
+T12,tuyen_sinh,Học xong được cấp văn bằng gì?,c85 f138,f138 c88 f125,0.5,1.0,f138 f125 c88,0.5,1.0,f138 c88 f125,0.5,1.0,f138 c88 f125,0.5,1.0,f138 c88 f125,0.5,1.0,f138 f125 c88,0.5,1.0
+T13,tuyen_sinh,Bài thi viết đầu vào kiểm tra kiến thức gì?,c89 f139,f139 c71 c89,1.0,1.0,f139 f130 f138,0.5,1.0,f139 f130 c71,0.5,1.0,f139 f130 c71,0.5,1.0,f139 c71 c89,1.0,1.0,f139 f130 c71,0.5,1.0
+T14,tuyen_sinh,Buổi phỏng vấn kéo dài bao lâu và hỏi gì?,c74 c90 f140,f140 c74 c90,1.0,1.0,f139 f134 f140,0.333,0.333,f140 f134 f123,0.333,1.0,f140 f134 f123,0.333,1.0,f140 c74 c90,1.0,1.0,f140 f134 f123,0.333,1.0
+T15,tuyen_sinh,Bao giờ thì công bố danh sách trúng tuyển?,c72 c91 f141,c91 c72 f141,1.0,1.0,f141 f132 c79,0.333,1.0,f141 c91 c72,1.0,1.0,f141 c91 c72,1.0,1.0,c91 c72 f141,1.0,1.0,f141 c91 c72,1.0,1.0
+T16,tuyen_sinh,Trung tâm có hỗ trợ tài chính cho người học không?,c76 c93 f142,c93 c92 c77,0.333,1.0,f145 f136 f132,0.0,0.0,f145 c93 c92,0.333,0.5,f145 c93 c92,0.333,0.5,c93 c92 c77,0.333,1.0,f145 c92 c93,0.333,0.333
+T17,tuyen_sinh,Học phí trả một lần hay chia nhiều đợt?,c92 f143,f143 f124 c92,1.0,1.0,f143 c92 f124,1.0,1.0,f143 f124 c92,1.0,1.0,f143 f124 c92,1.0,1.0,f143 f124 c92,1.0,1.0,f143 f124 c92,1.0,1.0
+T18,tuyen_sinh,Tôi làm marketing thì nên chọn chương trình nào?,c83 f144 c81,c83 c81 f144,1.0,1.0,f126 c81 c83,0.667,0.5,c83 c81 f126,0.667,1.0,c83 c81 f126,0.667,1.0,c83 c81 f144,1.0,1.0,c83 c81 f126,0.667,1.0
+T19,tuyen_sinh,Có cơ hội đi học ở trường đối tác nước ngoài không?,c77 f145,f145 c76 c93,0.5,1.0,f145 f132 f136,0.5,1.0,f145 c77 c85,1.0,1.0,f145 c77 c85,1.0,1.0,f145 c76 c93,0.5,1.0,f145 c77 f142,1.0,1.0
+T20,tuyen_sinh,Chương trình về chuỗi cung ứng dành cho ai?,c82 f127,c82 c69 f127,1.0,1.0,f134 f145 c85,0.0,0.0,c80 c85 c82,0.5,0.333,c80 c85 c82,0.5,0.333,c82 c69 f127,1.0,1.0,c80 c85 c82,0.5,0.333
+T21,tuyen_sinh,Thạc sĩ quản trị kinh doanh liên kết với trường nào?,c80 f128,c69 c80 f128,1.0,0.5,f135 f145 c85,0.0,0.0,c80 c85 f128,1.0,1.0,c69 c80 c85,0.5,0.5,c69 c80 f128,1.0,0.5,c69 f128 c85,0.5,0.5
+T22,tuyen_sinh,Đăng ký tư vấn rồi thì ai liên hệ với tôi?,c73 f125 f146,c73 c71 f125,0.667,1.0,f123 f132 f135,0.0,0.0,f125 f132 f138,0.333,1.0,c73 f125 f132,0.667,1.0,c73 c71 f125,0.667,1.0,c73 f132 f125,0.667,1.0
+T23,tuyen_sinh,Trung tâm có tổ chức buổi giới thiệu chương trình không?,c78,c78 c88 f128,1.0,1.0,f145 f136 f134,0.0,0.0,f128 c85 c84,0.0,0.0,f128 c85 c84,0.0,0.0,c78 c88 f128,1.0,1.0,f128 c85 c84,0.0,0.0
+T24,tuyen_sinh,Chưa có IELTS thì có nộp hồ sơ được không?,c87 f131,f131 f129 c71,0.5,1.0,f131 f145 f132,0.5,1.0,f131 c87 f130,1.0,1.0,f131 c87 f130,1.0,1.0,f131 live-round-TS2026-1 f129,0.5,1.0,f131 c87 f130,1.0,1.0
+T25,tuyen_sinh,Mức học phí cụ thể là bao nhiêu?,c92 f124,c92 c93 c76,0.5,1.0,f124 c79 f143,0.5,1.0,f124 f143 c94,0.5,1.0,c92 f124 f143,1.0,1.0,c92 c93 c76,0.5,1.0,f143 c92 f124,1.0,0.5
+H01,hoc_vu,Muốn xem điểm thành phần từng môn thì vào mục nào?,c35 f65,c35 f65 c33,1.0,1.0,f67 f68 f66,0.0,0.0,f67 c35 f65,1.0,0.5,f67 c35 f65,1.0,0.5,c35 f65 c33,1.0,1.0,f67 f65 c35,1.0,0.5
+H02,hoc_vu,Sao môn vừa thi xong mà chưa thấy điểm?,c35 f66,f66 c35 c33,1.0,1.0,f66 f67 f65,0.5,1.0,f66 f67 c35,1.0,1.0,f66 f67 c35,1.0,1.0,f66 c35 c33,1.0,1.0,f66 f67 c35,1.0,1.0
+H03,hoc_vu,Điểm môn học được cấu thành từ những phần nào?,f67,c35 f65 f66,0.0,0.0,f66 f71 f67,1.0,0.333,f66 f67 c34,1.0,0.5,c35 f66 f67,1.0,0.333,c35 f65 f66,0.0,0.0,c35 f66 c34,0.0,0.0
+H04,hoc_vu,Muốn xin chấm lại bài thi thì làm thế nào?,c34 f68,f68 c31 c36,0.5,1.0,f87 f69 f75,0.0,0.0,f68 f75 f87,0.5,1.0,f68 f75 f87,0.5,1.0,f68 c31 c36,0.5,1.0,f68 f75 f76,0.5,1.0
+H05,hoc_vu,Tôi muốn tạm dừng học một thời gian thì thủ tục ra sao?,c34 f69 c32,f69 f90 c32,0.667,1.0,f90 f76 c32,0.333,0.333,f90 f76 c32,0.333,0.333,f69 f90 f76,0.333,1.0,f69 f90 c32,0.667,1.0,f69 f90 f76,0.333,1.0
+H06,hoc_vu,Chuyển khoản học phí xong thì nộp chứng từ ở đâu?,c36 f71,f71 c36 f70,1.0,1.0,f71 f72 f86,0.5,1.0,f71 c36 f72,1.0,1.0,f71 c36 f72,1.0,1.0,f71 c36 f70,1.0,1.0,f71 f70 f72,0.5,1.0
+H07,hoc_vu,Lịch thi kết thúc môn xem ở đâu?,c33 c35 f73,c33 f73 c35,1.0,1.0,f73 f74 f65,0.333,1.0,f73 c35 f65,0.667,1.0,c33 f73 c35,1.0,1.0,c33 f73 c35,1.0,1.0,c33 f73 c35,1.0,1.0
+H08,hoc_vu,Tài liệu và đề cương môn học tải ở đâu?,c31 c36 f74,f74 c31 f67,0.667,1.0,f74 f66 c31,0.667,1.0,f74 c31 f66,0.667,1.0,f74 c31 f66,0.667,1.0,f74 c31 f67,0.667,1.0,f74 c31 f66,0.667,1.0
+H09,hoc_vu,Làm sao để đặt câu hỏi cho giảng viên về bài giảng?,c31 f75,f75 c36 c31,1.0,1.0,f75 f69 f68,0.5,1.0,f75 c36 f68,0.5,1.0,f75 c36 f68,0.5,1.0,f75 c36 c31,1.0,1.0,f75 f66 c36,0.5,1.0
+H10,hoc_vu,Hệ thống có theo dõi thời gian tôi học bài không?,c31 f76,f76 c31 c32,1.0,1.0,f76 f72 f86,0.5,1.0,f76 f75 c36,0.5,1.0,f76 f75 c36,0.5,1.0,f76 c31 c32,1.0,1.0,f76 f75 c36,0.5,1.0
+H11,hoc_vu,Có công cụ nào giúp lên kế hoạch ôn tập không?,c31 c32 f77,f77 c31 c35,0.667,1.0,f77 f86 f69,0.333,1.0,f77 f69 c32,0.667,1.0,f77 f69 c32,0.667,1.0,f77 c31 c35,0.667,1.0,f77 f69 c32,0.667,1.0
+H12,hoc_vu,Tôi chưa vào được Canvas thì làm sao?,c32 f78,f78 c32,1.0,1.0,f78 c32 f68,1.0,1.0,f78 c32 f68,1.0,1.0,f78 c32 f68,1.0,1.0,f78 c32,1.0,1.0,f78 c32 f69,1.0,1.0
+H13,hoc_vu,Đổi số điện thoại liên hệ ở đâu trên cổng?,c36 f79,f79 c36 c32,1.0,1.0,c32 f66 f79,0.5,0.333,f79 c32 c36,1.0,1.0,f79 c32 c36,1.0,1.0,f79 c36 c32,1.0,1.0,f79 c32 f87,0.5,1.0
+H14,hoc_vu,Phải vắng một buổi học thì báo ai?,c33 f82,f82 c33 c36,1.0,1.0,f82 f75 f66,0.5,1.0,f82 c36 f80,0.5,1.0,f82 c36 f80,0.5,1.0,f82 c33 c36,1.0,1.0,f82 f80 c33,1.0,1.0
+H15,hoc_vu,Khi nào bắt đầu làm luận văn?,c34 f84,f75 c34 c32,0.5,0.5,f84 f69 f86,0.5,1.0,f84 f69 f75,0.5,1.0,f84 f69 f75,0.5,1.0,f75 c34 c32,0.5,0.5,f75 f84 f69,0.5,0.5
+H16,hoc_vu,Cần đáp ứng gì để được xét tốt nghiệp?,c34 f85,f85 c34 c35,1.0,1.0,f85 f86 f83,0.5,1.0,f85 f86 f84,0.5,1.0,f85 f86 f84,0.5,1.0,f85 c34 c35,1.0,1.0,f85 f86 f84,0.5,1.0
+H17,hoc_vu,Học xong có được vào mạng lưới cựu học viên không?,c34 f86,f86 c34 c35,1.0,1.0,f86 f76 f77,0.5,1.0,f86 f76 c33,0.5,1.0,f86 f76 c33,0.5,1.0,f86 c34 c35,1.0,1.0,f86 f76 c33,0.5,1.0
+H18,hoc_vu,Chuyển giao diện sang tiếng Anh thế nào?,c32 f87,f87 c32 c34,1.0,1.0,f87 f75 f71,0.5,1.0,f87 f86 f71,0.5,1.0,f87 f86 f71,0.5,1.0,f87 c32 c34,1.0,1.0,f87 f86 f71,0.5,1.0
+H19,hoc_vu,Bỏ học giữa chừng thì tiền học đã đóng xử lý ra sao?,f90,f90 c34 f71,1.0,1.0,f71 f66 f86,0.0,0.0,f71 c34 f69,0.0,0.0,f90 f71 c34,1.0,1.0,f90 c34 f71,1.0,1.0,f90 f71 c34,1.0,1.0
+H20,hoc_vu,Học viên MSCM gặp vấn đề học vụ thì liên hệ bộ phận nào?,c33 f81,f81 c33 c36,1.0,1.0,f81 f68 f66,0.5,1.0,f81 c36 c33,1.0,1.0,f81 c36 c33,1.0,1.0,f81 c33 c36,1.0,1.0,f81 c36 c33,1.0,1.0

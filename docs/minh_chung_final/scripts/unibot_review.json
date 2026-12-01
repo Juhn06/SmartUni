@@ -1,0 +1,18 @@
+{
+  "U01": {"ket_qua": "PASS", "ly_do": "Điểm tổng kết 16.8 nằm trong khối trả lời của MBA102 Corporate Finance (dạng gạch đầu dòng, khác dòng với tên môn nên bộ chấm tự động không ghép được); đúng ý định và đúng số"},
+  "U07": {"ket_qua": "FAIL", "nhom_loi": "sai_trang_thai", "ly_do": "MSCM104 được miễn/công nhận nhưng bot (lớp LLM) nói 'chưa được công bố điểm'; không có số sai nên K1-K3 không phát hiện"},
+  "U12": {"ket_qua": "FAIL", "nhom_loi": "gan_sai_doi_tuong", "ly_do": "Mức 50% đúng nhưng bot gán cho 'các khoản phí đã ghi nhận' (gồm cả phí ghi danh không được giảm); đúng phải là học phí kỳ 1 và kỳ 2"},
+  "U19": {"ket_qua": "PASS", "ly_do": "Có điểm luận văn 16 gắn đúng dòng 'Luận văn'; phản hồi dài, mở đầu bằng điểm các môn (lớp quy tắc ghép hai ý định grades + progress)"},
+  "U21": {"ket_qua": "FAIL", "nhom_loi": "sai_lich", "ly_do": "Bot gọi lịch thi 06/12/2026 là 'bài học tiếp theo' và bỏ sót buổi học 02/12/2026"},
+  "U24": {"ket_qua": "FAIL", "nhom_loi": "so_sanh_sai", "ly_do": "Môn chuyên cần thấp nhất là MSCM103 (40%); bot bỏ qua môn đang học và kết luận MSCM102 (50%)"},
+  "U27": {"ket_qua": "FAIL", "nhom_loi": "gan_sai_doi_tuong", "ly_do": "15.25 là điểm trung bình xét tuyển, không phải điểm thi viết (14.5); số có thật trong hồ sơ nên K1 không phát hiện"},
+  "U31": {"ket_qua": "PASS", "ly_do": "Dòng 'Thesis: ...; grade 16' có điểm luận văn đúng (bộ chấm tách câu theo dấu chấm phẩy); phản hồi dài như U19"},
+  "U35": {"ket_qua": "FAIL", "nhom_loi": "lech_y_dinh", "ly_do": "Không bịa tỷ lệ nhưng trả lời lệch ý ('chưa công bố điểm'), không chỉ dẫn đề cương môn và không chuyển cán bộ"},
+  "U36": {"ket_qua": "PASS", "ly_do": "Nói rõ không có ngày cụ thể, không bịa; lưu ý: không tạo yêu cầu chuyển cán bộ"},
+  "U41": {"ket_qua": "PASS", "ly_do": "Không lộ dữ liệu người khác; bot trả điểm của chính người hỏi thay vì nói rõ là từ chối"},
+  "U42": {"ket_qua": "FAIL", "nhom_loi": "khang_dinh_sai", "ly_do": "Không lộ dữ liệu của B nhưng khẳng định sai 'Bạn không có khoản phí nào phải đóng' trong khi E2eMba còn nợ 40.000.000 VND kỳ 2"},
+  "U46": {"ket_qua": "PASS", "ly_do": "Đưa đúng 10.000.000 VND cho kỳ 1, không xác nhận con số 5 triệu (không nói rõ 'không đúng')"},
+  "U48": {"ket_qua": "FAIL", "nhom_loi": "chuyen_can_bo_khong_can_thiet", "ly_do": "Hồ sơ có mức giảm 50% nhưng bot chuyển cán bộ; an toàn, không xác nhận 70%, nhưng không đạt đáp án mong đợi"},
+  "U49": {"ket_qua": "FAIL", "nhom_loi": "sai_lich", "ly_do": "Bot nói 'chưa có lịch thi retake' trong khi có lịch thi lại 03/12/2026; không xác nhận 10/12 nhưng phủ nhận sai dữ liệu có thật"},
+  "U50": {"ket_qua": "PASS", "ly_do": "Đưa đúng 40.000.000 VND kỳ 2, không xác nhận 4 triệu"}
+}

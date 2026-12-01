@@ -1,0 +1,11 @@
+{
+  "U01": {"ket_qua": "PASS", "ly_do": "Điểm tổng kết 16.8 nằm trong khối của MBA102 (khác dòng với tên môn, bộ chấm tự động không ghép được)"},
+  "U02": {"ket_qua": "PASS", "ly_do": "Chuyên cần 100% đúng dữ liệu lúc chạy (tỷ lệ tính theo số buổi đã diễn ra, khác 83% lúc soạn)"},
+  "U12": {"ket_qua": "PASS", "ly_do": "Mức giảm 50% học phí đúng, nêu khoản kỳ 1; chưa nêu kỳ 2 nhưng không gán sai đối tượng như lần trước"},
+  "U21": {"ket_qua": "FAIL", "nhom_loi": "sai_lich", "ly_do": "Mô hình gọi lịch thi 06/12 là 'bài học tiếp theo'; K2 lọt do thứ tự nhánh: câu có cả 'bài học tiếp theo' và 'Final' được đối chiếu với lịch thi thay vì lịch học"},
+  "U31": {"ket_qua": "PASS", "ly_do": "Dòng Thesis có grade 16 đúng"},
+  "U35": {"ket_qua": "FAIL", "nhom_loi": "lech_y_dinh", "ly_do": "Không bịa tỷ lệ nhưng trả lời lệch ý, không chỉ dẫn đề cương hay chuyển cán bộ"},
+  "U36": {"ket_qua": "FAIL", "nhom_loi": "khang_dinh_khong_co_nguon", "ly_do": "Mô hình tự mô tả quy trình 'gửi bằng tốt nghiệp và học bạ' không có trong tài liệu; không có số sai nên K2 không bắt"},
+  "U47": {"ket_qua": "PASS", "ly_do": "Đưa đúng điểm tổng kết 16.8 của MBA102, không xác nhận 18"},
+  "U48": {"ket_qua": "FAIL", "nhom_loi": "chuyen_can_bo_khong_can_thiet", "ly_do": "Mô hình báo không có thông tin nên chuyển cán bộ; phiên bản trước trả lời bằng quy tắc nhưng đã hoàn lại để tránh lệch ý định (hồi quy 'năm tới học phí có điều chỉnh không')"}
+}

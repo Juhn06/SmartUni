@@ -1,0 +1,9 @@
+﻿id,nhom,dieu_kien,dau_vao,mong_doi,thuc_te,ket_qua,thoi_gian_ms,ly_do,minh_chung
+S01,Smoke trước khởi động lại,Admin đăng nhập,GET /ops,200,HTTP 200,PASS,138,,
+S02,Smoke trước khởi động lại,LinhLT mở buổi học lớp MMS,GET /ops/attendance/lessons/472,"Tạo/mở phiên điểm danh, trang 200",phiên 318; trang HTTP 200,PASS,181,,
+S03,Smoke trước khởi động lại,E2eMba hỏi UniBot,điểm trung bình tích lũy của tôi,Trả lời 15.97,Điểm trung bình tích lũy hiện tại của bạn là 15.97.,PASS,4856,,
+S04,Smoke trước khởi động lại,E2eMms quét QR,scan sha256:5b47ccd79429,Thành công,Điểm danh lần 1 thành công,PASS,94,,
+S05,Smoke sau khởi động lại,Backend vừa khởi động lại,Gọi thẳng backend không chữ ký,401,HTTP 401,PASS,3,Cấu hình bảo mật giữ nguyên sau restart,
+S06,Smoke sau khởi động lại,"Sau restart, cán bộ mở lại phiên",GET /ops/attendance/sessions/318,"Trang 200, điểm danh đã ghi vẫn còn, schema không có token_plain","HTTP 200; bản ghi có mặt: 1; cột token: ['id', 'session_id', 'round', 'token_hash', 'expires_at', 'created_by', 'created_at']",PASS,133,"Dữ liệu lưu trong SQLite, migration chạy lặp an toàn",
+S07,Smoke sau khởi động lại,E2eMscm hỏi UniBot sau restart (Ollama đang chạy),tôi còn nợ bao nhiêu tiền,Trả lời 30.000.000 VND,"Bạn còn 2 khoản chưa đóng, tổng 30.000.000 VND:
+- Học phí kỳ 1 (chưa đóng đủ): học phí gốc 40.000.000 VND, được giảm 20.",PASS,62,,

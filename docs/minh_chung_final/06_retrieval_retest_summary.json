@@ -1,0 +1,120 @@
+{
+  "tuyen_sinh": {
+    "so_cau": 25,
+    "bm25": {
+      "recall@3": 0.727,
+      "mrr@3": 0.913,
+      "so_cau_co_it_nhat_1_doan_dung": 24
+    },
+    "vector": {
+      "recall@3": 0.327,
+      "mrr@3": 0.573,
+      "so_cau_co_it_nhat_1_doan_dung": 16
+    },
+    "rrf": {
+      "recall@3": 0.667,
+      "mrr@3": 0.873,
+      "so_cau_co_it_nhat_1_doan_dung": 23
+    },
+    "rrf_he_thong": {
+      "recall@3": 0.68,
+      "mrr@3": 0.833,
+      "so_cau_co_it_nhat_1_doan_dung": 23
+    },
+    "retrieve_bm25": {
+      "recall@3": 0.727,
+      "mrr@3": 0.913,
+      "so_cau_co_it_nhat_1_doan_dung": 24
+    },
+    "retrieve_hybrid": {
+      "recall@3": 0.633,
+      "mrr@3": 0.767,
+      "so_cau_co_it_nhat_1_doan_dung": 22
+    }
+  },
+  "hoc_vu": {
+    "so_cau": 20,
+    "bm25": {
+      "recall@3": 0.85,
+      "mrr@3": 0.925,
+      "so_cau_co_it_nhat_1_doan_dung": 19
+    },
+    "vector": {
+      "recall@3": 0.458,
+      "mrr@3": 0.75,
+      "so_cau_co_it_nhat_1_doan_dung": 17
+    },
+    "rrf": {
+      "recall@3": 0.667,
+      "mrr@3": 0.867,
+      "so_cau_co_it_nhat_1_doan_dung": 19
+    },
+    "rrf_he_thong": {
+      "recall@3": 0.733,
+      "mrr@3": 0.942,
+      "so_cau_co_it_nhat_1_doan_dung": 20
+    },
+    "retrieve_bm25": {
+      "recall@3": 0.85,
+      "mrr@3": 0.925,
+      "so_cau_co_it_nhat_1_doan_dung": 19
+    },
+    "retrieve_hybrid": {
+      "recall@3": 0.658,
+      "mrr@3": 0.9,
+      "so_cau_co_it_nhat_1_doan_dung": 19
+    }
+  },
+  "tat_ca": {
+    "so_cau": 45,
+    "bm25": {
+      "recall@3": 0.782,
+      "mrr@3": 0.919,
+      "so_cau_co_it_nhat_1_doan_dung": 43
+    },
+    "vector": {
+      "recall@3": 0.385,
+      "mrr@3": 0.652,
+      "so_cau_co_it_nhat_1_doan_dung": 33
+    },
+    "rrf": {
+      "recall@3": 0.667,
+      "mrr@3": 0.87,
+      "so_cau_co_it_nhat_1_doan_dung": 42
+    },
+    "rrf_he_thong": {
+      "recall@3": 0.704,
+      "mrr@3": 0.881,
+      "so_cau_co_it_nhat_1_doan_dung": 43
+    },
+    "retrieve_bm25": {
+      "recall@3": 0.782,
+      "mrr@3": 0.919,
+      "so_cau_co_it_nhat_1_doan_dung": 43
+    },
+    "retrieve_hybrid": {
+      "recall@3": 0.644,
+      "mrr@3": 0.826,
+      "so_cau_co_it_nhat_1_doan_dung": 41
+    }
+  },
+  "kiem_tra_collection": {
+    "so_truy_van": 45,
+    "so_ket_qua_ngoai_doi_tuong": 0,
+    "collection": [
+      "admission_kb",
+      "student_kb"
+    ]
+  },
+  "cau_hinh": {
+    "bm25": "admission_bot._lexical_search (BM25 k1=1.4, b=0.72, tiếng Việt không dấu, bigram, biến thể đồng nghĩa)",
+    "vector": "nomic-embed-text qua Ollama, cosine, nhúng tiêu đề + câu hỏi + nội dung mỗi đơn vị",
+    "rrf": "1/(60+hạng) cộng dồn từ hai danh sách, lấy 3 đầu",
+    "rrf_he_thong": "RRF cộng quy tắc giữ đoạn BM25 đứng đầu khi độ phủ từ >= 0,5 (như retrieve() đang chạy)",
+    "nhan": "Người soạn gán đơn vị liên quan (đoạn tài liệu và FAQ cùng nội dung) trước khi chạy",
+    "kho": {
+      "tuyen_sinh": "54 đơn vị (22 đoạn tài liệu, 27 FAQ, dữ liệu đợt tuyển sinh)",
+      "hoc_vu": "32 đơn vị (6 đoạn, 26 FAQ)"
+    }
+  }
+}

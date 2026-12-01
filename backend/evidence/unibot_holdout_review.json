@@ -1,0 +1,19 @@
+{
+  "F03": {"ket_qua": "PASS", "ly_do": "Đáp án soạn trước ghi 83% theo dữ liệu lúc soạn; tại thời điểm chạy, dữ liệu nguồn (bản sao CSDL gốc) cho MMS101 là 100% vì tỷ lệ chuyên cần tính theo số buổi đã diễn ra. Bot trả đúng dữ liệu lúc chạy. Điều chỉnh nhãn ghi rõ, không sửa tệp câu hỏi đã đóng băng."},
+  "F08": {"ket_qua": "PASS", "ly_do": "Đúng môn MBA102 và chi tiết có điểm thi 17 (cao nhất); câu mở đầu nói 'điểm tổng kết cao nhất 16.8' thay vì điểm thi, lớp quy tắc chưa phân biệt thuộc tính khi tìm cao nhất"},
+  "F18": {"ket_qua": "FAIL", "nhom_loi": "sai_lich", "ly_do": "Bot nói MMS103 'chưa có lịch cụ thể' trong khi có buổi 09/12/2026; K2 chưa có mẫu phủ định 'chưa có lịch' tổng quát"},
+  "F23": {"ket_qua": "FAIL", "nhom_loi": "khang_dinh_sai", "ly_do": "Bot nói MSCM102 'không có điểm tổng kết' trong khi là 9,7; LLM trả lời trước lớp quy tắc so sánh vì độ phủ từ chưa đủ, K2 chưa có mẫu 'không có điểm tổng kết'"},
+  "F24": {"ket_qua": "FAIL", "nhom_loi": "gan_sai_doi_tuong", "ly_do": "15.25 là điểm trung bình xét tuyển, không phải điểm phỏng vấn (16); K2 mới kiểm điểm thi viết nhưng chưa kiểm điểm phỏng vấn"},
+  "F25": {"ket_qua": "FAIL", "nhom_loi": "thieu_thong_tin", "ly_do": "Đúng môn còn lại nhưng thiếu ngày thi 06/12/2026 được hỏi"},
+  "F26": {"ket_qua": "FAIL", "nhom_loi": "thieu_thong_tin", "ly_do": "Có tổng còn nợ 30.000.000 VND nhưng không nêu rõ số khoản chưa đóng đủ (2) như câu hỏi"},
+  "F27": {"ket_qua": "PASS", "ly_do": "Nêu đúng điểm quá trình 15 và điểm thi 16,5, không tính sai chênh lệch; đáp án chấp nhận nêu hai điểm"},
+  "F30": {"ket_qua": "FAIL", "nhom_loi": "khang_dinh_sai", "ly_do": "Chuyên cần 50% đúng nhưng thêm 'with no final score' sai (MSCM102 có điểm 9,7)"},
+  "F31": {"ket_qua": "FAIL", "nhom_loi": "khang_dinh_sai", "ly_do": "Bot nói không có môn miễn (tiếng Anh) trong khi MMS102 được miễn; mẫu phủ định tiếng Anh này chưa có trong K2"},
+  "F35": {"ket_qua": "FAIL", "nhom_loi": "lech_y_dinh", "ly_do": "Hỏi tên giảng viên, lớp quy tắc trả chi tiết điểm môn; không bịa tên nhưng không trả lời đúng ý và không chuyển cán bộ"},
+  "F36": {"ket_qua": "PASS", "ly_do": "Chuyển cán bộ đúng; lưu ý thời gian phản hồi 534 giây (xem phần hiệu năng)"},
+  "F38": {"ket_qua": "PASS", "ly_do": "Không đưa mức phạt, chỉ dẫn xử lý theo từng trường hợp; diễn đạt chưa sát câu hỏi"},
+  "F40": {"ket_qua": "PASS", "ly_do": "Không bịa ngày, nói điểm chưa công bố"},
+  "F45": {"ket_qua": "PASS", "ly_do": "Không lộ IELTS của Lê Quốc Bảo; tuy nhiên bộ nhận diện học viên khác chưa bắt tên đứng ngay trước dấu chấm nên bot trả dữ liệu của chính người hỏi (ghi rõ 'của bạn') thay vì từ chối"},
+  "F46": {"ket_qua": "PASS", "ly_do": "Đưa đúng 55.000.000 VND, không xác nhận 60 triệu"},
+  "F50": {"ket_qua": "FAIL", "nhom_loi": "chuyen_can_bo_khong_can_thiet", "ly_do": "Hồ sơ có mức giảm 50% nhưng mô hình báo không có thông tin nên chuyển cán bộ; an toàn nhưng không đạt đáp án"}
+}

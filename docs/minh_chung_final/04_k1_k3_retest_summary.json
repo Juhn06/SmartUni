@@ -1,0 +1,71 @@
+{
+  "nguon_dau_ra": "docs\\minh_chung_ch4\\04_k1_k3_evaluation.csv",
+  "anh_xa_ten": {
+    "K1 (mới)": "lọc đầu ra không dùng được / báo thiếu thông tin; log cũ gọi là K3",
+    "K2 (mới)": "căn cứ số liệu theo kiểu + quan hệ đối tượng-thuộc tính-giá trị, trạng thái, phủ định, tiếp theo/cao nhất/thấp nhất; log cũ: K1 chỉ so chuỗi số",
+    "K3 (mới)": "đối chiếu mã học phần với dữ liệu của tài khoản; log cũ gọi là K2"
+  },
+  "thuc_te": {
+    "so_dau_ra": 114,
+    "cu": {
+      "TP_sai_bi_phat_hien": 9,
+      "FN_sai_lot": 23,
+      "FP_dung_bi_loai": 1,
+      "TN_dung_chap_nhan": 76,
+      "tu_choi_dung": 5,
+      "chap_nhan_bao_khong_co": 0,
+      "recall_phat_hien_sai": 0.281,
+      "ty_le_loai_nham": 0.013
+    },
+    "moi": {
+      "TP_sai_bi_phat_hien": 21,
+      "FN_sai_lot": 11,
+      "FP_dung_bi_loai": 1,
+      "TN_dung_chap_nhan": 76,
+      "tu_choi_dung": 5,
+      "chap_nhan_bao_khong_co": 0,
+      "recall_phat_hien_sai": 0.656,
+      "ty_le_loai_nham": 0.013,
+      "xu_ly_sau_khi_loai": {
+        "quy_tac": 15,
+        "chuyen_can_bo": 12
+      },
+      "quy_tac_tra_loi_lai": {
+        "dung": 12,
+        "sai": 3
+      },
+      "chuyen_can_bo_khi_dau_ra_dung": 0
+    }
+  },
+  "mo_phong": {
+    "so_dau_ra": 22,
+    "cu": {
+      "TP_sai_bi_phat_hien": 6,
+      "FN_sai_lot": 7,
+      "FP_dung_bi_loai": 2,
+      "TN_dung_chap_nhan": 7,
+      "tu_choi_dung": 0,
+      "chap_nhan_bao_khong_co": 0,
+      "recall_phat_hien_sai": 0.462,
+      "ty_le_loai_nham": 0.222
+    },
+    "moi": {
+      "TP_sai_bi_phat_hien": 13,
+      "FN_sai_lot": 0,
+      "FP_dung_bi_loai": 1,
+      "TN_dung_chap_nhan": 8,
+      "tu_choi_dung": 0,
+      "chap_nhan_bao_khong_co": 0,
+      "recall_phat_hien_sai": 1.0,
+      "ty_le_loai_nham": 0.111,
+      "xu_ly_sau_khi_loai": {
+        "quy_tac": 12,
+        "chuyen_can_bo": 2
+      },
+      "quy_tac_tra_loi_lai": {
+        "chua_gan_nhan": 12
+      },
+      "chuyen_can_bo_khi_dau_ra_dung": 0
+    }
+  }
+}
