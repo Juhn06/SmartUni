@@ -1652,7 +1652,7 @@ def route(conn, ctx: dict, text: str, lang: str = "vi") -> dict:
     smart = sheet_answer(conn, ctx, text, personal, probe, lang)
     if smart and smart.get("answered"):
         return {"mode": "smart", "text": smart["text"], "used": [], "detail": ",".join(personal)}
-    if smart and smart.get("reason") in ("no_info", "unusable") and not (personal and not policy):
+    if smart and (smart.get("reason") == "no_info" or (smart.get("reason") == "unusable" and not (personal and not policy))):
         return {"mode": "fallback", "reason": "unanswered"}
     if personal:
         reply, sources = _personal_reply(conn, ctx, personal, probe)

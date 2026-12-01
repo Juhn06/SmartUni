@@ -64,7 +64,9 @@ def _get_client():
             kwargs["base_url"] = base_url
         if api_key:
             kwargs["api_key"] = api_key
-        _client = OpenAI(timeout=300.0, **kwargs)
+        timeout = float(os.environ.get("BOT_LLM_TIMEOUT") or 90)
+        retries = int(os.environ.get("BOT_LLM_RETRIES") or 1)
+        _client = OpenAI(timeout=timeout, max_retries=retries, **kwargs)
         _client_fingerprint = fingerprint
     return _client
 

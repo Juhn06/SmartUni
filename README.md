@@ -138,6 +138,8 @@ copy .env.example .env               # Linux/macOS: cp .env.example .env
 python main.py
 ```
 
+Trước khi chạy, đặt cùng một giá trị `INTERNAL_API_SECRET` trong `backend/.env` và `frontend/.env` (tạo bằng `python -c "import secrets;print(secrets.token_hex(32))"`). Frontend ký mọi yêu cầu gửi backend bằng khóa này; backend từ chối yêu cầu thiếu chữ ký hoặc sai chữ ký.
+
 Truy cập http://localhost:8027.
 
 Ở lần khởi động đầu, backend tự tạo cơ sở dữ liệu SQLite, các bộ phận, quyền và tài khoản mặc định.
@@ -163,6 +165,10 @@ Danh sách đầy đủ (super admin và tài khoản nhân sự theo từng b�
 | `FLASK_DEBUG` | cả hai | `false` | Chế độ debug |
 | `DB_PATH` | backend | `./db/website.db` | Đường dẫn SQLite |
 | `UPLOADS_DIR` | backend | `./uploads` | Thư mục lưu file tải lên |
+| `INTERNAL_API_SECRET` | cả hai | (bắt buộc) | Khóa HMAC ký yêu cầu frontend → backend, giống nhau ở hai service |
+| `BACKEND_HOST` | backend | `127.0.0.1` | Địa chỉ lắng nghe; Docker đặt `0.0.0.0` và không publish cổng backend |
+| `BOT_RETRIEVAL` | backend | `bm25` | Truy xuất kho tri thức: `bm25` hoặc `hybrid` (BM25 + vector + RRF) |
+| `CHROMA_DIR` | backend | `./chroma_db` | Thư mục chỉ mục vector |
 | `RESET_STAFF_PASSWORDS` | backend | `true` | Đặt lại mật khẩu nhân sự khi khởi động |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | backend | trống | Kết nối LLM cho RAG |
 | `CHAT_MODEL`, `EMBED_MODEL` | backend | `qwen3:8b`, `text-embedding-3-small` | Mô hình hội thoại và embedding |
@@ -192,7 +198,7 @@ server {
 }
 ```
 
-6. Kiểm tra: `http://127.0.0.1:8027/login` và `http://127.0.0.1:8026/api/metadata` trả về mã 200.
+6. Kiểm tra: `http://127.0.0.1:8027/login` trả về mã 200. Backend không mở ra ngoài; gọi trực tiếp backend không có chữ ký nội bộ sẽ nhận 401 (đúng thiết kế).
 
 Dữ liệu SQLite, file tải lên và chỉ mục ChromaDB được lưu trong Docker volume (`backend_db`, `backend_uploads`, `backend_chroma`), không mất khi build lại image.
 

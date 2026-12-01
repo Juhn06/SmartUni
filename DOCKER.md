@@ -3,13 +3,14 @@
 ## Quick Start
 
 ```bash
+echo "INTERNAL_API_SECRET=$(python -c 'import secrets;print(secrets.token_hex(32))')" >> .env
 docker compose build --no-cache
 docker compose up -d
 ```
 
 - **Public:** https://cfvg.neu.edu.vn (nginx → `:8027`)
 - **Frontend:** http://localhost:8027 (hoặc IP server:8027)
-- **Backend API:** http://localhost:8026
+- **Backend API:** chỉ trong mạng nội bộ Docker (`http://backend:8026`), không publish ra host. Mọi yêu cầu tới backend phải có chữ ký HMAC của frontend (`INTERNAL_API_SECRET`).
 
 ## Auto-deploy (giống NEUAI)
 
@@ -84,6 +85,9 @@ docker compose up -d --build
 | `FLASK_DEBUG` | both | `false` |
 | `DB_PATH` | backend | `./db/website.db` |
 | `RESET_STAFF_PASSWORDS` | backend | `true` |
+| `INTERNAL_API_SECRET` | both | bắt buộc, đặt trong `.env` cạnh `docker-compose.yml` |
+| `BACKEND_HOST` | backend | `0.0.0.0` trong container |
+| `BOT_RETRIEVAL` | backend | `bm25` |
 
 ## Data Persistence
 

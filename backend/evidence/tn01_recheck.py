@@ -84,7 +84,7 @@ def main() -> None:
         decision = "loai" if check["reason"] else "chap_nhan"
         after, after_text, after_ok = "", "", ""
         if decision == "loai":
-            if check["reason"] in ("no_info", "unusable") and not (intents and not policy):
+            if check["reason"] == "no_info" or (check["reason"] == "unusable" and not (intents and not policy)):
                 after = "chuyen_can_bo"
             elif intents:
                 after = "quy_tac"
