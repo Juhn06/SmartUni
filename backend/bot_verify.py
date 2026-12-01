@@ -409,6 +409,10 @@ def _existence_claims(clause: str, facts: Facts) -> list[str]:
         out.append("nói đã đóng đủ nhưng còn khoản chưa đóng")
     if overdue and _has(clause, ("khong co khoan phi nao qua han", "khong co khoan nao qua han", "no overdue")):
         out.append("nói không có khoản quá hạn nhưng có khoản quá hạn")
+    if facts.fees and any(f["discount_pct"] == 0 for f in facts.fees) and _has(clause, ("giam", "reduced", "discount")) and _has(
+        clause, ("cac khoan", "tat ca cac khoan", "moi khoan", "all fees", "all charges")
+    ) and "%" in clause:
+        out.append("mức giảm áp dụng cho từng khoản học phí, không phải cho mọi khoản phí")
     if upcoming_exam and _has(clause, ("chua co lich thi nao", "khong co lich thi nao", "no upcoming exam")):
         out.append("nói không có lịch thi nhưng có lịch thi sắp tới")
     return out

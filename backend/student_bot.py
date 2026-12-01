@@ -511,6 +511,42 @@ def _compare_semesters(courses: list[dict], wanted: list[tuple[int, str]]) -> st
     return "\n\n".join(blocks)
 
 
+def mentioned_courses(courses: list[dict], text: str) -> list[dict]:
+    q = set(ab.tokens(text))
+    out = []
+    for c in courses:
+        own = _label_tokens(_course_label(c)) - GENERIC_WORDS
+        if own & q:
+            out.append(c)
+    return out
+
+
+def compare_courses(named: list[dict]) -> str:
+    lines = [f"- {_course_label(c).strip()}: {_grade_text(c)}" for c in named]
+    scored = [c for c in named if _num(c.get("final_score")) is not None]
+    head = "So sánh các môn bạn hỏi:\n" + "\n".join(lines)
+    if len(scored) < 2:
+        return head + "\nChưa đủ điểm tổng kết của các môn này để so sánh."
+    best = max(scored, key=lambda c: _num(c["final_score"]))
+    worst = min(scored, key=lambda c: _num(c["final_score"]))
+    if _num(best["final_score"]) == _num(worst["final_score"]):
+        return head + f"\nCác môn này có điểm tổng kết bằng nhau ({_score(best['final_score'])})."
+    return head + f"\nMôn {_course_label(best).strip()} có điểm tổng kết cao hơn ({_score(best['final_score'])} so với {_score(worst['final_score'])})."
+
+
+def attendance_extreme(courses: list[dict], folded: str) -> str:
+    rated = [c for c in courses if _num(str(c.get("attendance") or "").replace("%", "")) is not None]
+    if not rated:
+        return ""
+    lowest = _has(folded, ("it nhat", "thap nhat", "it buoi nhat", "vang nhieu nhat", "lowest", "least"))
+    fn = min if lowest else max
+    value = fn(_num(str(c["attendance"]).replace("%", "")) for c in rated)
+    hits = [c for c in rated if _num(str(c["attendance"]).replace("%", "")) == value]
+    label = "thấp nhất" if lowest else "cao nhất"
+    head = f"Chuyên cần {label} của bạn là {hits[0]['attendance']}, ở môn " + ", ".join(_course_label(c).strip() for c in hits) + "."
+    return head + "\n\n" + "\n\n".join(_course_detail(c) for c in hits)
+
+
 def personal_grades(conn, ctx: dict, text: str) -> str:
     waiting = not_enrolled_reply(conn, ctx, "điểm môn nào")
     if waiting:
@@ -532,6 +568,13 @@ def personal_grades(conn, ctx: dict, text: str) -> str:
         if not pick(in_sem, text, _course_label):
             return _semester_grades(in_sem, sem_label)[0]
         courses = in_sem
+    named = mentioned_courses(courses, text)
+    if len(named) >= 2 and _has(folded, COMPARE_KEYS):
+        return compare_courses(named)
+    if _has(folded, ATTENDANCE_TALK) and _has(folded, SUPERLATIVE_KEYS):
+        reply = attendance_extreme(courses, folded)
+        if reply:
+            return reply
     scored = [c for c in courses if _num(c.get("final_score")) is not None]
     for words, label, fn in (
         (("cao nhat", "tot nhat", "lon nhat"), "cao nhất", max),
@@ -591,6 +634,9 @@ def _fee_line(r: dict) -> str:
     return f"- {r.get('title') or 'Khoản phí'} ({status}): " + ", ".join(parts)
 
 
+DISCOUNT_RE = re.compile(r"(?<![a-z0-9])(giam|reduced|discount)(?![a-z0-9]).{0,25}(%|phan tram|hoc phi|tuition)|(%|phan tram).{0,25}(?<![a-z0-9])giam(?![a-z0-9])")
+
+
 def personal_fees(conn, ctx: dict, text: str) -> str:
     from treasury_ops import list_student_charges
 
@@ -605,12 +651,12 @@ def personal_fees(conn, ctx: dict, text: str) -> str:
     tail = "\nMinh chứng chuyển khoản bạn tải ở mục Nghĩa vụ phí của tôi."
     if ctx.get("scholarship"):
         tail = f"\nBạn đang hưởng {ctx['scholarship'][:1].lower() + ctx['scholarship'][1:]}, số phải đóng ở trên đã trừ phần được giảm." + tail
-        if _has(folded, ("hoc bong", "mien giam", "giam hoc phi")):
+        if _has(folded, ("hoc bong", "mien giam", "giam hoc phi")) or DISCOUNT_RE.search(folded):
             reduced = sum(-float(r.get("amount_adjust") or 0) for r in rows if float(r.get("amount_adjust") or 0) < 0)
             return f"Bạn đang hưởng {ctx['scholarship'][:1].lower() + ctx['scholarship'][1:]}, tổng được giảm {_money(reduced)}:\n" + "\n".join(
                 _fee_line(r) for r in rows if float(r.get("amount_adjust") or 0) < 0
             )
-    elif _has(folded, ("hoc bong", "mien giam", "giam hoc phi")):
+    elif _has(folded, ("hoc bong", "mien giam", "giam hoc phi")) or DISCOUNT_RE.search(folded):
         return "Hồ sơ của bạn hiện không có học bổng hay khoản miễn giảm học phí nào."
     chosen = pick(rows, text, lambda r: r.get("title") or "")
     if chosen and len(chosen) < len(rows):
@@ -928,11 +974,20 @@ PERSONAL_HANDLERS = {
 }
 
 
+GPA_KEYS = ("trung binh tich luy", "diem trung binh hien tai", "gpa")
+SUPERLATIVE_KEYS = ("it nhat", "nhieu nhat", "thap nhat", "cao nhat", "it buoi nhat", "nhieu buoi nhat", "lowest", "highest", "least", "most")
+ATTENDANCE_TALK = ("di hoc", "chuyen can", "vang", "diem danh", "attendance", "absent")
+COMPARE_KEYS = ("cao hon", "thap hon", "so sanh", "giua", "hon kem", "chenh", "higher", "lower", "compare", "better")
+
+
 def detect_personal(text: str) -> list[str]:
     folded = ab.fold(text)
     found = [name for name, keys in PERSONAL_INTENTS.items() if _has(folded, keys)]
+    if _has(folded, ATTENDANCE_TALK) and _has(folded, SUPERLATIVE_KEYS):
+        found = ["grades"] + [n for n in found if n not in ("grades", "schedule", "courses")]
     if "admission" in found:
-        found = [n for n in found if n not in ("grades", "progress", "schedule", "courses")]
+        keep_grades = _has(folded, GPA_KEYS)
+        found = [n for n in found if n not in ("progress", "schedule", "courses") and (n != "grades" or keep_grades)]
     if "courses" in found and len(found) > 1:
         found.remove("courses")
     if "schedule" in found and "grades" in found and not _has(folded, ("diem thi", "bao nhieu diem", "may diem", "bang diem")):
