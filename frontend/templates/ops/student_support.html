@@ -53,6 +53,13 @@
 .ss-muted { color: var(--text-muted); font-size: 13px; }
 .ss-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--neu-navy); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 9999; }
 .ss-toast.on { display: block; }
+.ss-doc { border: 0; border-radius: 12px; padding: 0; width: min(860px, 94vw); max-height: 88vh; background: var(--bg-elevated); color: inherit; }
+.ss-doc[open] { display: flex; flex-direction: column; }
+.ss-doc::backdrop { background: rgba(15, 39, 64, .5); }
+.ss-doc-head { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.ss-doc-head h3 { margin: 0 0 4px; font-size: 17px; }
+.ss-doc-body { flex: 1; overflow-y: auto; padding: 16px 20px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14px; }
+.ss-doc-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--border); }
 @media (max-width: 900px) { .ss-split { grid-template-columns: 1fr; } }
 .ss-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 </style>
@@ -158,6 +165,11 @@
     </div>
   </section>
 </div>
+<dialog class="ss-doc" id="doc-view">
+  <div class="ss-doc-head"><h3 id="doc-view-title"></h3><div class="ss-muted" id="doc-view-meta"></div></div>
+  <div class="ss-doc-body" id="doc-view-body" tabindex="0"></div>
+  <div class="ss-doc-foot" id="doc-view-foot"></div>
+</dialog>
 <div class="ss-toast" id="toast" role="status"></div>
 
 <script>
@@ -293,6 +305,26 @@
     toast("Đã trả lại");
     return true;
   }
+  async function viewDoc(id) {
+    const d = await api("/docs/" + id);
+    const dlg = document.getElementById("doc-view");
+    const foot = document.getElementById("doc-view-foot");
+    document.getElementById("doc-view-title").textContent = d.title;
+    document.getElementById("doc-view-meta").textContent = [
+      d.file_name || "Nhập trực tiếp", d.program_code || "Chung", "Hiệu lực: " + effective(d),
+      (REVIEW[d.review_status || "approved"] || REVIEW.pending)[1], "Người tải: " + (d.created_by || "")
+    ].join(" · ");
+    document.getElementById("doc-view-body").textContent = d.content || "Tài liệu không có nội dung chữ.";
+    foot.innerHTML = reviewButtons(d) + '<button class="btn btn-secondary btn-sm" type="button" data-act="close">Đóng</button>';
+    foot.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", async () => {
+      dlg.close();
+      if (b.dataset.act === "close") return;
+      try { if (await review("/docs/" + id, b.dataset.act)) loadDocs(); } catch (e) { toast(e.message); }
+    }));
+    dlg.showModal();
+    document.getElementById("doc-view-body").scrollTop = 0;
+  }
+
   async function loadDocs() {
     const body = document.getElementById("doc-rows");
     try {
@@ -305,11 +337,12 @@
           <td>${esc(effective(d))}</td>
           <td><span class="ss-badge ${(REVIEW[d.review_status] || REVIEW.pending)[0]}">${(REVIEW[d.review_status] || REVIEW.pending)[1]}</span>${d.reviewed_by && d.review_status !== "pending" ? `<div class="ss-muted">${esc(d.reviewed_by)}</div>` : ""}${d.review_note ? `<div class="ss-muted">${esc(d.review_note)}</div>` : ""}</td>
           <td><span class="ss-badge ${liveForBot(d) ? "answered" : ""}">${liveForBot(d) ? "Bot đang dùng" : d.status === "active" ? "Bot chưa dùng" : "Tạm tắt"}</span></td>
-          <td><div class="ss-actions">${me && me.can_approve && d.review_status !== "approved" ? '<button class="btn btn-primary btn-sm" type="button" data-act="approve">Duyệt</button>' : ""}${me && me.can_approve && d.review_status === "pending" ? '<button class="btn btn-secondary btn-sm" type="button" data-act="reject">Trả lại</button>' : ""}<button class="btn btn-secondary btn-sm" type="button" data-act="toggle" data-on="${d.status === "active" ? 0 : 1}">${d.status === "active" ? "Tắt" : "Bật"}</button><button class="btn btn-danger btn-sm" type="button" data-act="delete">Xóa</button></div></td>
+          <td><div class="ss-actions"><button class="btn btn-secondary btn-sm" type="button" data-act="view">Xem</button>${me && me.can_approve && d.review_status !== "approved" ? '<button class="btn btn-primary btn-sm" type="button" data-act="approve">Duyệt</button>' : ""}${me && me.can_approve && d.review_status === "pending" ? '<button class="btn btn-secondary btn-sm" type="button" data-act="reject">Trả lại</button>' : ""}<button class="btn btn-secondary btn-sm" type="button" data-act="toggle" data-on="${d.status === "active" ? 0 : 1}">${d.status === "active" ? "Tắt" : "Bật"}</button><button class="btn btn-danger btn-sm" type="button" data-act="delete">Xóa</button></div></td>
         </tr>`).join("") : '<tr><td colspan="6" class="ss-empty">Chưa có tài liệu</td></tr>';
       body.querySelectorAll("button[data-act]").forEach(b => b.addEventListener("click", async () => {
         const id = b.closest("tr").dataset.id;
         try {
+          if (b.dataset.act === "view") { await viewDoc(id); return; }
           if (b.dataset.act === "delete") {
             if (!confirm("Xóa tài liệu này khỏi kho kiến thức học vụ?")) return;
             await api("/docs/" + id, { method: "DELETE" });

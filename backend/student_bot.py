@@ -2050,7 +2050,7 @@ def register_routes(app, get_db, uploads_dir: Path) -> None:
                 "programs": sorted(allowed) if allowed is not None else ["MBA", "MMS", "MSCM"],
             })
 
-    @app.route("/ops/student-support/docs/<int:doc_id>", methods=["PUT", "DELETE"])
+    @app.route("/ops/student-support/docs/<int:doc_id>", methods=["GET", "PUT", "DELETE"])
     def student_support_doc(doc_id):
         with get_db() as conn:
             actor, _departments, problem = staff(conn)
@@ -2059,6 +2059,8 @@ def register_routes(app, get_db, uploads_dir: Path) -> None:
             doc = own_doc(conn, doc_id)
             if not doc:
                 return err("Không tìm thấy tài liệu.", 404)
+            if request.method == "GET":
+                return jsonify(doc)
             if not may_change_doc(actor, doc):
                 return err("Tài liệu này thuộc chương trình khác hoặc của người khác, bạn không được sửa hay xóa.", 403)
             if "program_code" in (request.get_json(silent=True) or {}) and not may_publish(actor, (request.get_json(silent=True) or {}).get("program_code") or ""):

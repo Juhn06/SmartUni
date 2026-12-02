@@ -1051,6 +1051,20 @@ def parse_thesis_analysis_filter(text):
     return _parse_thesis_analysis(text)
 
 
+def _safe_next_url() -> str:
+    from urllib.parse import urlsplit
+
+    raw = (request.args.get("next") or "").strip()
+    if not raw or "\\" in raw:
+        return ""
+    parts = urlsplit(raw)
+    if parts.netloc and parts.netloc != request.host:
+        return ""
+    if parts.scheme not in ("", "http", "https") or not parts.path.startswith("/") or parts.path.startswith("//"):
+        return ""
+    return parts.path + (f"?{parts.query}" if parts.query else "")
+
+
 def _session_still_valid() -> bool:
     try:
         resp = requests.get(f"{API_BASE}/auth/session-check", headers=_user_scopes_header(), timeout=5)
@@ -1192,7 +1206,7 @@ def login():
                     return resp_force
                 session.pop("must_change_password", None)
                 _flash_t("login_ok")
-                next_url = request.args.get("next") or url_for("ops_home")
+                next_url = _safe_next_url() or url_for("ops_home")
                 resp_redir = redirect(next_url)
                 resp_redir.set_cookie("smartuni_lang", preferred, max_age=86400 * 365)
                 return resp_redir

@@ -15,7 +15,7 @@
                 </ul>
             {% endif %}
         {% endwith %}
-        <form method="post" action="{{ url_for('login') }}" class="form form-narrow">
+        <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}" class="form form-narrow">
             <div class="form-group">
                 <label for="email">Tên đăng nhập</label>
                 <input type="text" id="email" name="email" value="{{ email or '' }}" placeholder="AnhTT" required autofocus autocomplete="username">

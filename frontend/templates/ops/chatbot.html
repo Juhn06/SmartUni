@@ -86,6 +86,13 @@
 .cb-log li { border-left: 3px solid var(--accent-light); padding: 4px 0 4px 10px; font-size: 13.5px; }
 .cb-toast { position: fixed; right: 20px; bottom: 20px; background: var(--neu-navy); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 9999; }
 .cb-toast.on { display: block; }
+.cb-doc { border: 0; border-radius: 12px; padding: 0; width: min(860px, 94vw); max-height: 88vh; background: var(--bg-elevated); color: inherit; }
+.cb-doc[open] { display: flex; flex-direction: column; }
+.cb-doc::backdrop { background: rgba(15, 39, 64, .5); }
+.cb-doc-head { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.cb-doc-head h3 { margin: 0 0 4px; font-size: 17px; }
+.cb-doc-body { flex: 1; overflow-y: auto; padding: 16px 20px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14px; }
+.cb-doc-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--border); }
 @media (max-width: 900px) { .cb-convs { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
@@ -304,6 +311,11 @@
     </div>
   </section>
 </div>
+<dialog class="cb-doc" id="doc-view">
+  <div class="cb-doc-head"><h3 id="doc-view-title"></h3><div class="cb-muted" id="doc-view-meta"></div></div>
+  <div class="cb-doc-body" id="doc-view-body" tabindex="0"></div>
+  <div class="cb-doc-foot" id="doc-view-foot"></div>
+</dialog>
 <div class="cb-toast" id="toast"></div>
 
 <script>
@@ -616,6 +628,26 @@
     })));
   }
 
+  async function viewDoc(id) {
+    const d = await api("/docs/" + id);
+    const dlg = document.getElementById("doc-view");
+    const foot = document.getElementById("doc-view-foot");
+    document.getElementById("doc-view-title").textContent = d.title;
+    document.getElementById("doc-view-meta").textContent = [
+      d.file_name || "Nhập trực tiếp", d.program_code || "Chung", "Hiệu lực: " + effective(d),
+      (REVIEW[d.review_status || "approved"] || REVIEW.pending)[1], "Người tải: " + (d.created_by || "")
+    ].join(" · ");
+    document.getElementById("doc-view-body").textContent = d.content || "Tài liệu không có nội dung chữ.";
+    foot.innerHTML = reviewButtons(d) + '<button class="btn btn-secondary btn-sm" type="button" data-act="close">Đóng</button>';
+    foot.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", async () => {
+      dlg.close();
+      if (b.dataset.act === "close") return;
+      try { if (await review("/docs/" + id, b.dataset.act)) loadDocs(); } catch (e) { toast(e.message); }
+    }));
+    dlg.showModal();
+    document.getElementById("doc-view-body").scrollTop = 0;
+  }
+
   async function loadDocs() {
     await loadMe();
     const rows = await api("/docs");
@@ -632,11 +664,12 @@
         <td>${reviewCell(d)}</td>
         <td>${docLive(d) ? '<span class="cb-badge ok">Đang dùng</span>' : d.status === "active" ? '<span class="cb-badge">Chưa dùng</span>' : '<span class="cb-badge">Tạm tắt</span>'}</td>
         <td>${fmt(d.updated_at)}</td>
-        <td><div class="cb-actions">${reviewButtons(d)}<button class="btn btn-secondary btn-sm" data-act="toggle">${d.status === "active" ? "Tắt" : "Bật"}</button><button class="btn btn-danger btn-sm" data-act="delete">Xóa</button></div></td>
+        <td><div class="cb-actions"><button class="btn btn-secondary btn-sm" data-act="view">Xem</button>${reviewButtons(d)}<button class="btn btn-secondary btn-sm" data-act="toggle">${d.status === "active" ? "Tắt" : "Bật"}</button><button class="btn btn-danger btn-sm" data-act="delete">Xóa</button></div></td>
       </tr>`).join("");
     tb.querySelectorAll("tr[data-id]").forEach(tr => tr.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", async () => {
       const id = tr.dataset.id;
       try {
+        if (b.dataset.act === "view") { await viewDoc(id); return; }
         if (b.dataset.act === "delete") { if (!confirm("Xóa tài liệu này khỏi kho kiến thức?")) return; await api(`/docs/${id}`, { method: "DELETE" }); }
         else if (b.dataset.act === "approve" || b.dataset.act === "reject") { if (!await review(`/docs/${id}`, b.dataset.act)) return; }
         else { const on = b.textContent.trim() === "Bật"; await api(`/docs/${id}`, { method: "PUT", body: JSON.stringify({ status: on ? "active" : "inactive" }) }); }
