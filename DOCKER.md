@@ -48,13 +48,12 @@ docker compose up -d
 docker compose logs backend --tail 50
 ```
 
-Mặc định `RESET_STAFF_PASSWORDS=true`: mỗi lần backend start, mật khẩu STAFF về `123!`.
+Mặc định `RESET_STAFF_PASSWORDS=false`: giữ mật khẩu đã đổi; tài khoản mới tạo có mật khẩu tạm `123!`.
 
-Tắt reset (giữ mật khẩu đã đổi):
+Muốn mỗi lần backend start đặt lại mật khẩu STAFF về `123!`, thêm vào `.env` cạnh `docker-compose.yml`:
 
-```yaml
-environment:
-  - RESET_STAFF_PASSWORDS=false
+```
+RESET_STAFF_PASSWORDS=true
 ```
 
 Nếu vẫn lỗi, xóa volume DB rồi seed lại (**mất dữ liệu** trong volume):
@@ -80,11 +79,12 @@ docker compose up -d --build
 | Variable | Service | Default |
 |----------|---------|---------|
 | `API_BASE_URL` | frontend | `http://backend:8026` |
-| `SECRET_KEY` | frontend | `dev-secret-key` |
+| `SECRET_KEY` | frontend | bắt buộc, đặt trong `.env` cạnh `docker-compose.yml` |
+| `SESSION_COOKIE_SECURE` | frontend | `true`; chạy thử qua HTTP thì đặt `false` |
 | `PORT` | both | 8026 / 8027 |
 | `FLASK_DEBUG` | both | `false` |
 | `DB_PATH` | backend | `./db/website.db` |
-| `RESET_STAFF_PASSWORDS` | backend | `true` |
+| `RESET_STAFF_PASSWORDS` | backend | `false` |
 | `INTERNAL_API_SECRET` | both | bắt buộc, đặt trong `.env` cạnh `docker-compose.yml` |
 | `BACKEND_HOST` | backend | `0.0.0.0` trong container |
 | `BOT_RETRIEVAL` | backend | `bm25` |

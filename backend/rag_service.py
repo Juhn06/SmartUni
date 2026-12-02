@@ -439,7 +439,7 @@ def _query_transform(question: str) -> list[str]:
     client = _get_client()
     try:
         resp = client.chat.completions.create(
-            model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+            model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
             messages=[
                 {
                     "role": "system",
@@ -489,7 +489,7 @@ def _generate_hyde(question: str) -> str:
     client = _get_client()
     try:
         resp = client.chat.completions.create(
-            model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+            model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
             messages=[
                 {
                     "role": "system",
@@ -708,7 +708,7 @@ def _llm_rerank(question: str, candidates: list[dict], top_n: int = 8) -> list[d
         title = c.get("title", "Unknown")
         try:
             resp = client.chat.completions.create(
-                model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+                model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
                 messages=[
                     {
                         "role": "system",
@@ -999,7 +999,7 @@ def generate_summary_three_pass(full_text: str) -> dict:
         f"Paper text:\n{truncated[:8000]}"
     )
 
-    chat_model = os.environ.get("CHAT_MODEL", "qwen3:8b")
+    chat_model = os.environ.get("CHAT_MODEL", "qwen2.5:3b")
     print(f"[DEBUG] generate_summary_three_pass: CHAT_MODEL={chat_model}")
     print(f"[DEBUG] prompt length={len(prompt)} chars")
 
@@ -1065,7 +1065,7 @@ def _contextual_summarize(question: str, chunk: dict) -> dict | None:
 
     try:
         resp = client.chat.completions.create(
-            model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+            model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt},
@@ -1106,7 +1106,7 @@ def get_available_models() -> list[str]:
     raw = os.environ.get("CHAT_MODELS", "")
     if raw.strip():
         return [m.strip() for m in raw.split(",") if m.strip()]
-    default = os.environ.get("CHAT_MODEL", "qwen3:8b")
+    default = os.environ.get("CHAT_MODEL", "qwen2.5:3b")
     return [default]
 
 
@@ -1195,7 +1195,7 @@ def generate_chat_answer(
             f"but prioritize the article excerpts above):\n{memory_lines}\n"
         )
 
-    use_model = model or os.environ.get("CHAT_MODEL", "qwen3:8b")
+    use_model = model or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
 
     client = _get_client()
     resp = client.chat.completions.create(
@@ -1286,7 +1286,7 @@ def generate_thesis_analysis(full_text: str) -> str:
 
     print(f"[RAG] generate_thesis_analysis: sending to LLM ({len(prompt)} chars)")
     resp = client.chat.completions.create(
-        model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+        model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
@@ -1329,7 +1329,7 @@ def generate_article_analysis(full_text: str) -> str:
 
     print(f"[RAG] generate_article_analysis: sending to LLM ({len(prompt)} chars)")
     resp = client.chat.completions.create(
-        model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+        model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
@@ -1486,7 +1486,7 @@ def generate_project_summary(file_summaries: list[dict]) -> str:
 
     client = _get_client()
     resp = client.chat.completions.create(
-        model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+        model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},

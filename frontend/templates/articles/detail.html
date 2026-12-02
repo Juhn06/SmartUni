@@ -216,7 +216,7 @@
             <div class="model-selector">
                 <label for="model-select">Model:</label>
                 <select id="model-select">
-                    {% for m in chat_models|default(['qwen3:8b']) %}
+                    {% for m in chat_models|default(['qwen2.5:3b']) %}
                     <option value="{{ m }}">{{ m }}</option>
                     {% endfor %}
                 </select>

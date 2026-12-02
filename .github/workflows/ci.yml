@@ -53,4 +53,4 @@ jobs:
           # backend/.env is gitignored; Compose v2 still errors if the file is missing
           # unless required: false. Touch an empty file so CI matches production layout.
           touch backend/.env
-          docker compose config -q
+          INTERNAL_API_SECRET=ci-check SECRET_KEY=ci-check docker compose config -q

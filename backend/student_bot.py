@@ -1423,7 +1423,7 @@ _ANSWER_CACHE_LIMIT = 300
 def student_model() -> str:
     import os
 
-    return os.environ.get("STUDENT_CHAT_MODEL") or os.environ.get("CHAT_MODEL", "qwen3:8b")
+    return os.environ.get("STUDENT_CHAT_MODEL") or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
 
 
 def verify_answer(conn, ctx: dict, answer: str, sheet: str, docs: str, data: dict | None = None) -> dict:

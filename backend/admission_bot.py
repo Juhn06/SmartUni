@@ -392,7 +392,7 @@ def llm_status(conn) -> dict:
         "mode": mode,
         "configured": configured,
         "enabled": enabled,
-        "model": os.environ.get("CHAT_MODEL", "qwen3:8b"),
+        "model": os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
     }
 
 
@@ -1446,7 +1446,7 @@ def _llm_answer(settings: dict, question: str, hits: list[dict], history: list[d
         messages.append({"role": role, "content": m["content"][:800]})
     messages.append({"role": "user", "content": f"TÀI LIỆU:\n{context}\n\nCÂU HỎI: {question}"})
     resp = _get_client().chat.completions.create(
-        model=os.environ.get("CHAT_MODEL", "qwen3:8b"),
+        model=os.environ.get("CHAT_MODEL", "qwen2.5:3b"),
         messages=messages,
         temperature=0,
         max_tokens=600,

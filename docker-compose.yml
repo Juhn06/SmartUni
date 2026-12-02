@@ -18,7 +18,7 @@ services:
       - DB_PATH=./db/website.db
       - BACKEND_HOST=0.0.0.0
       - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:?Cần đặt INTERNAL_API_SECRET trong .env cạnh docker-compose.yml}
-      - RESET_STAFF_PASSWORDS=true
+      - RESET_STAFF_PASSWORDS=${RESET_STAFF_PASSWORDS:-false}
     restart: unless-stopped
 
   frontend:
@@ -32,10 +32,10 @@ services:
       - PORT=8027
       - API_BASE_URL=http://backend:8026
       - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:?Cần đặt INTERNAL_API_SECRET trong .env cạnh docker-compose.yml}
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?Cần đặt SECRET_KEY trong .env cạnh docker-compose.yml}
       - FLASK_DEBUG=false
       - PREFERRED_URL_SCHEME=${PREFERRED_URL_SCHEME:-http}
-      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-false}
+      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-true}
     depends_on:
       - backend
     restart: unless-stopped

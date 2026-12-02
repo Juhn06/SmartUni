@@ -337,10 +337,10 @@ function updateBookCategory(val) {
 
     fetch('/api/models').then(function(r){ return r.ok ? r.json() : []; }).then(function(models){
         if (!Array.isArray(models)) models = [];
-        if (models.length === 0) models = ['qwen3:8b'];
+        if (models.length === 0) models = ['qwen2.5:3b'];
         models.forEach(function(m){ var name = (typeof m === 'string') ? m : (m.name || m.id || String(m)); var val = (typeof m === 'string') ? m : (m.id || m.name || String(m)); var opt = document.createElement('option'); opt.value = val; opt.textContent = name; modelSelect.appendChild(opt); });
         if (models.length < 2) compareCheck.parentElement.style.display = 'none';
-    }).catch(function(){ var opt = document.createElement('option'); opt.value = 'qwen3:8b'; opt.textContent = 'qwen3:8b'; modelSelect.appendChild(opt); });
+    }).catch(function(){ var opt = document.createElement('option'); opt.value = 'qwen2.5:3b'; opt.textContent = 'qwen2.5:3b'; modelSelect.appendChild(opt); });
 
     form.addEventListener('submit', async function(e){
         e.preventDefault();

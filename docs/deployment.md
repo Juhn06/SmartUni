@@ -176,7 +176,7 @@ Auto-deploy vẫn do cron trên server; Actions **không** SSH vào máy product
 
 - Không có test E2E; health check chỉ bắt app chết, không bắt lỗi logic.
 - Build ngay trên máy production (giống NEUAI) — tốn CPU/RAM lúc deploy.
-- `RESET_STAFF_PASSWORDS=true` mặc định trong compose: mỗi lần restart backend, mật khẩu STAFF về `123!`. Production nên đặt `false`.
-- Ports `8026`/`8027` đang publish ra ngoài; nginx host reverse-proxy `cfvg.neu.edu.vn`.
+- Compose mặc định `RESET_STAFF_PASSWORDS=false` và `SESSION_COOKIE_SECURE=true`; bắt buộc `SECRET_KEY` và `INTERNAL_API_SECRET` trong `.env` cạnh `docker-compose.yml`, thiếu thì compose không khởi động.
+- Chỉ cổng `8027` publish ra host, backend `8026` nằm trong mạng nội bộ; nginx host reverse-proxy `cfvg.neu.edu.vn`.
 - Working tree trên server **phải sạch**. Sửa tay trên `/home/thaop12/SmartUni` sẽ làm cron dừng cho đến khi stash/revert.
 - Code chưa push lên `main` thì cron **không** kéo về (local dirty / chưa commit không deploy).

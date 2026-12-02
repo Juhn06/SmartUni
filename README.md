@@ -161,7 +161,7 @@ Danh sách đầy đủ (super admin và tài khoản nhân sự theo từng b�
 |---|---|---|---|
 | `PORT` | cả hai | 8026 / 8027 | Cổng chạy |
 | `API_BASE_URL` | frontend | `http://127.0.0.1:8026` | Địa chỉ backend (trong Docker: `http://backend:8026`) |
-| `SECRET_KEY` | frontend | `dev-secret-key` | Khóa ký session, bắt buộc đổi khi triển khai thật |
+| `SECRET_KEY` | frontend | `dev-secret-key` khi chạy trực tiếp; Docker bắt buộc đặt | Khóa ký session, bắt buộc đổi khi triển khai thật |
 | `FLASK_DEBUG` | cả hai | `false` | Chế độ debug |
 | `DB_PATH` | backend | `./db/website.db` | Đường dẫn SQLite |
 | `UPLOADS_DIR` | backend | `./uploads` | Thư mục lưu file tải lên |
@@ -169,9 +169,9 @@ Danh sách đầy đủ (super admin và tài khoản nhân sự theo từng b�
 | `BACKEND_HOST` | backend | `127.0.0.1` | Địa chỉ lắng nghe; Docker đặt `0.0.0.0` và không publish cổng backend |
 | `BOT_RETRIEVAL` | backend | `bm25` | Truy xuất kho tri thức: `bm25` hoặc `hybrid` (BM25 + vector + RRF) |
 | `CHROMA_DIR` | backend | `./chroma_db` | Thư mục chỉ mục vector |
-| `RESET_STAFF_PASSWORDS` | backend | `true` | Đặt lại mật khẩu nhân sự khi khởi động |
+| `RESET_STAFF_PASSWORDS` | backend | `true` khi chạy trực tiếp; Docker `false` | Đặt lại mật khẩu nhân sự khi khởi động |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | backend | trống | Kết nối LLM cho RAG |
-| `CHAT_MODEL`, `EMBED_MODEL` | backend | `qwen3:8b`, `text-embedding-3-small` | Mô hình hội thoại và embedding |
+| `CHAT_MODEL`, `EMBED_MODEL` | backend | `qwen2.5:3b`, `text-embedding-3-small` | Mô hình hội thoại và embedding |
 | `RAG_*` | backend | xem `backend/RAG_CONFIG.md` | Tùy chỉnh pipeline RAG |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | backend | trống | Gửi email thông báo |
 

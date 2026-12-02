@@ -1826,7 +1826,7 @@ def article_detail(article_id):
     except Exception:
         pass
     if not models:
-        models = [os.environ.get("CHAT_MODEL", "qwen3:8b")]
+        models = [os.environ.get("CHAT_MODEL", "qwen2.5:3b")]
 
     return render_template(
         "articles/detail.html",
@@ -6761,10 +6761,10 @@ def api_models():
         resp = requests.get(f"{API_BASE}/models", timeout=5)
         data = resp.json() if resp.text else []
         if not isinstance(data, list) or len(data) == 0:
-            data = [os.environ.get("CHAT_MODEL", "qwen3:8b")]
+            data = [os.environ.get("CHAT_MODEL", "qwen2.5:3b")]
         return jsonify(data), 200
     except requests.RequestException:
-        return jsonify([os.environ.get("CHAT_MODEL", "qwen3:8b")]), 200
+        return jsonify([os.environ.get("CHAT_MODEL", "qwen2.5:3b")]), 200
 
 
 @app.route("/api/articles/upload", methods=["POST"])

@@ -713,7 +713,7 @@ def list_models():
         from rag_service import get_available_models
         return jsonify(get_available_models())
     except Exception:
-        return jsonify([os.environ.get("CHAT_MODEL", "qwen3:8b")])
+        return jsonify([os.environ.get("CHAT_MODEL", "qwen2.5:3b")])
 
 
 @app.route("/api/metadata", methods=["GET"])
@@ -726,7 +726,7 @@ def api_metadata():
         from rag_service import get_available_models
         model_ids = get_available_models()
     except Exception:
-        model_ids = [os.environ.get("CHAT_MODEL", "qwen3:8b")]
+        model_ids = [os.environ.get("CHAT_MODEL", "qwen2.5:3b")]
 
     supported_models = [
         {
@@ -734,7 +734,7 @@ def api_metadata():
             "name": m.split("/")[-1] if "/" in m else m,
             "description": f"Model for RAG Q&A and summarization",
         }
-        for m in (model_ids or ["qwen3:8b"])
+        for m in (model_ids or ["qwen2.5:3b"])
     ]
 
     metadata = {
@@ -870,7 +870,7 @@ def api_ask():
     else:
         data = request.get_json(silent=True) or {}
     session_id = data.get("session_id") or ""
-    model_id = data.get("model_id") or os.environ.get("CHAT_MODEL", "qwen3:8b")
+    model_id = data.get("model_id") or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
     user = data.get("user") or ""
     prompt = (data.get("prompt") or "").strip()
 
@@ -945,7 +945,7 @@ def api_ask():
                     source_type="article", source_id=article_id,
                     model=model_id or None,
                 )
-                used_model = model_id or os.environ.get("CHAT_MODEL", "qwen3:8b")
+                used_model = model_id or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
                 url = _build_article_file_url(article_id)
 
                 content_parts = [
@@ -10703,7 +10703,7 @@ def chat_with_articles():
         answer = generate_chat_answer(
             question, context, source_type="article", source_id=aid, model=chosen_model,
         )
-        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen3:8b")
+        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
 
         chat_id = None
         if aid:
@@ -11164,7 +11164,7 @@ def chat_with_theses():
         answer = generate_chat_answer(
             question, context, source_type="thesis", source_id=tid, model=chosen_model,
         )
-        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen3:8b")
+        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
 
         chat_id = None
         if tid:
@@ -11901,7 +11901,7 @@ def chat_with_books():
                         conn.commit()
             return jsonify({"compare": results, "sources": [c.get("title") for c in context]})
         answer = generate_chat_answer(question, context, source_type="book", source_id=bid, model=chosen_model)
-        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen3:8b")
+        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
         chat_id = None
         if bid:
             with get_db() as conn:
@@ -13045,7 +13045,7 @@ def chat_with_project(project_id):
         answer = generate_chat_answer(
             question, context, source_type="project", source_id=project_id, model=chosen_model,
         )
-        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen3:8b")
+        used_model = chosen_model or os.environ.get("CHAT_MODEL", "qwen2.5:3b")
 
         chat_id = None
         with get_db() as conn:
